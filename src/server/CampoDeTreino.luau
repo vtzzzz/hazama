@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Hazama.Config)
+local Lugares = require(ReplicatedStorage.Hazama.Lugares)
 local Combate = require(script.Parent.Combate)
 
 local CampoDeTreino = {}
@@ -143,14 +144,15 @@ end
 
 function CampoDeTreino.montar()
 	local vermelho = Color3.fromRGB(170, 45, 45)
-	boneco("Boneco", Vector3.new(-66, 0, 26), vermelho)
-	boneco("Boneco", Vector3.new(-66, 0, 40), vermelho)
-	boneco("Boneco", Vector3.new(-70, 0, 46), vermelho)
+	local meio = Lugares.treino
+	boneco("Boneco", meio + Vector3.new(12, 0, -13), vermelho)
+	boneco("Boneco", meio + Vector3.new(14, 0, 0), vermelho)
+	boneco("Boneco", meio + Vector3.new(12, 0, 13), vermelho)
 
-	local movel = boneco("Boneco que anda", Vector3.new(-92, 0, 36), Color3.fromRGB(60, 110, 180))
-	fazerAndar(movel, Vector3.new(-92, 0, 36), 24)
+	local movel = boneco("Boneco que anda", meio + Vector3.new(-3, 0, 0), Color3.fromRGB(60, 110, 180))
+	fazerAndar(movel, meio + Vector3.new(-3, 0, 0), 15)
 
-	local lancador = boneco("Boneco que atira", Vector3.new(-60, 0, 84), Color3.fromRGB(110, 80, 170))
+	local lancador = boneco("Boneco que atira", meio + Vector3.new(-17, 0, 6), Color3.fromRGB(110, 80, 170))
 	fazerAtirar(lancador)
 end
 

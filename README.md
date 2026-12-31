@@ -6,15 +6,17 @@ Protótipo em desenvolvimento.
 
 ## Como abrir
 
-Baixe o `Hazama.rbxlx` na [última versão](https://github.com/vtzzzz/hazama/releases/latest), abra no Roblox Studio e aperte Play. Ele não fica mais no Git porque pesa 23 MB e muda a cada versão.
+Baixe o arquivo do jogo na [última versão](https://github.com/vtzzzz/hazama/releases/latest), abra no Roblox Studio e aperte Play. Ele não fica no Git porque muda a cada versão. A partir da 0.3 é um `.rbxl`, com cerca de 5 MB.
 
 Para testar uma magia certa no Studio, escreva o nome dela em `Config.MagiaDeTeste`.
 
-No Output devem aparecer as mensagens "Malhas 3D de ... prontas" e "Movimento próprio ligado". Se o jogo for publicado, ligue "Allow Mesh / Image APIs" em Experience Settings > Security. Sem isso, os chefes e a varinha voltam para os modelos antigos, feitos de peças.
+No Output devem aparecer as mensagens "Malhas 3D de ... prontas" e "Movimento próprio ligado", "Mundo pronto" e "Mapa desenhado". Se o jogo for publicado, ligue "Allow Mesh / Image APIs" em Experience Settings > Security. Sem isso, os chefes e a varinha voltam para os modelos antigos, feitos de peças.
 
-## Ver as regiões
+## O mundo
 
-Gere com `rojo build regioes.project.json -o "Hazama regioes.rbxlx"`, abra no Studio e aperte Play. As teclas 1 a 6 levam a cada região, e Shift corre.
+Tudo fica num lugar só: Aokiri, Shizume, Mizukage, Raikō, Kurai e Hikari em volta do Santuário da Origem, ligadas por pontes suspensas. As arenas de Koda, Kira e Iron ficam em ilhas menores, ao lado de Aokiri. O chão é criado quando o jogo abre, então no modo de edição só aparecem as construções.
+
+O mapa pequeno fica no canto superior esquerdo. M ou um clique nele abre o grande, e clicar no nome de um lugar viaja até lá, fora de combate.
 
 ## Controles
 
@@ -24,6 +26,7 @@ Gere com `rojo build regioes.project.json -o "Hazama regioes.rbxlx"`, abra no St
 | 5 | Suprema |
 | Botão esquerdo | Disparo básico |
 | B | Livro de Magias |
+| M | Mapa |
 | Q | Esquiva |
 | Shift | Corre |
 | Espaço duas vezes | Pulo duplo |
@@ -34,6 +37,7 @@ Gere com `rojo build regioes.project.json -o "Hazama regioes.rbxlx"`, abra no St
 - Magia de Fogo, com 9 habilidades, de Trovão, com 7, e de Gelo, com 8
 - O Despertar: cada jogador recebe uma magia sorteada, para sempre
 - Quatro chefes: Koda, Iron, Kira e Tenryū
+- Seis regiões, o Santuário da Origem e três ilhas de prova no mesmo mundo, com mapa
 - Livro de Magias para ler as habilidades e montar o kit
 - Movimento, varinha e efeitos próprios
 
@@ -57,10 +61,10 @@ A magia fica salva entre partidas; o kit, ainda não. Para salvar, o jogo precis
 Com o [Rojo](https://rojo.space) 7.5 instalado:
 
 ```
-rojo build default.project.json -o Hazama.rbxlx
+rojo build default.project.json -o Hazama.rbxl
 ```
 
-Para publicar a versão nova: `gh release create v0.3 Hazama.rbxlx --title "Hazama 0.3"`, trocando o número.
+Para publicar a versão nova: `gh release create v0.3 Hazama.rbxl --title "Hazama 0.3"`, trocando o número.
 
 Vídeos e modelos antigos estão no [arquivo de 31/12/2026](https://github.com/vtzzzz/hazama/releases/tag/arquivo-2026-12-31).
 

@@ -1,33 +1,46 @@
 --!strict
--- Clima, partículas, raios e viagem entre as regiões.
+-- Clima de cada lugar, partículas, raios de Raikō, anéis que giram e o que some de longe.
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
 
+local Hazama = ReplicatedStorage:WaitForChild("Hazama")
+local Lugares = require(Hazama:WaitForChild("Lugares"))
+local Regioes = require(Hazama:WaitForChild("Regioes"))
 local jogador = Players.LocalPlayer
-local pasta = ReplicatedStorage:WaitForChild("Regioes")
-local Regioes = require(pasta:WaitForChild("Regioes"))
-local Viajar = pasta:WaitForChild("Viajar") :: RemoteEvent
-local Pronto = pasta:WaitForChild("Pronto") :: RemoteEvent
 local Terreno = workspace.Terrain
-
 local atmosfera = Lighting:WaitForChild("Atmosfera") :: Atmosphere
 local nuvens = Terreno:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+nuvens.Density = 0.7
 nuvens.Parent = Terreno
 
-local TINTA, OURO, PAPEL = Color3.fromRGB(16, 14, 22), Color3.fromRGB(214, 172, 92), Color3.fromRGB(242, 232, 210)
+local PAPEL, OURO, TINTA = Color3.fromRGB(242, 232, 210), Color3.fromRGB(214, 172, 92), Color3.fromRGB(16, 14, 22)
+local PLANO = Vector3.new(1, 0, 1)
+local atual: string? = nil
 
--- Partículas seguem a câmera. Texturas que já vêm com o Roblox.
+------------------------------------------------------------ mar de névoa, embaixo das ilhas
+local mar: { Part } = {}
+for andar = 1, 2 do
+	for i = 0, 3 do
+		local p = Instance.new("Part")
+		p.Name = "MarDeNevoa"
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+		p.Size = Vector3.new(2048, 1, 2048)
+		p.Position = Vector3.new(if i % 2 == 0 then -1022 else 1026, -52 - andar * 14, if i < 2 then -938 else 1110)
+		p.Material = Enum.Material.SmoothPlastic
+		p.Transparency = if andar == 1 then 0.45 else 0
+		p.Parent = workspace
+		table.insert(mar, p)
+	end
+end
+
+------------------------------------------------------------ partículas em volta da câmera
 local ar = Instance.new("Part")
 ar.Name = "Ar"
-ar.Anchored = true
-ar.CanCollide = false
-ar.CanQuery = false
-ar.CanTouch = false
+ar.Anchored, ar.CanCollide, ar.CanTouch, ar.CanQuery = true, false, false, false
 ar.Transparency = 1
 ar.Size = Vector3.new(110, 50, 110)
 ar.Parent = workspace
@@ -94,108 +107,42 @@ local function soltar(nome: string)
 	emissor = e
 end
 
--- Tela: nome da região ao chegar e seis botões embaixo.
+------------------------------------------------------------ nome do lugar ao chegar
 local tela = Instance.new("ScreenGui")
-tela.Name = "Regioes"
+tela.Name = "NomeDoLugar"
 tela.ResetOnSpawn = false
 tela.IgnoreGuiInset = true
 tela.Parent = jogador:WaitForChild("PlayerGui")
-
-local titulo = Instance.new("TextLabel")
-titulo.AnchorPoint = Vector2.new(0.5, 0)
-titulo.Position = UDim2.fromScale(0.5, 0.14)
-titulo.Size = UDim2.new(1, 0, 0, 76)
-titulo.BackgroundTransparency = 1
-titulo.Font = Enum.Font.Garamond
-titulo.TextSize = 72
-titulo.TextColor3 = PAPEL
-titulo.TextStrokeColor3 = TINTA
-titulo.TextTransparency = 1
-titulo.Parent = tela
-local frase = titulo:Clone()
-frase.Position = UDim2.new(0.5, 0, 0.14, 74)
-frase.Size = UDim2.new(1, 0, 0, 30)
-frase.TextSize = 26
-frase.TextColor3 = OURO
-frase.Parent = tela
-
-local barra = Instance.new("Frame")
-barra.AnchorPoint = Vector2.new(0.5, 1)
-barra.Position = UDim2.new(0.5, 0, 1, -18)
-barra.Size = UDim2.new(1, -24, 0, 46)
-barra.BackgroundTransparency = 1
-barra.Parent = tela
-local lista = Instance.new("UIListLayout")
-lista.FillDirection = Enum.FillDirection.Horizontal
-lista.HorizontalAlignment = Enum.HorizontalAlignment.Center
-lista.Padding = UDim.new(0, 8)
-lista.SortOrder = Enum.SortOrder.LayoutOrder
-lista.Parent = barra
-
-local botoes: { [string]: TextButton } = {}
-local bordas: { [string]: UIStroke } = {}
-local atual: string? = nil
-
-local function pronta(nome: string): boolean
-	return pasta:GetAttribute("Pronta_" .. nome) == true
+local function letreiro(y: number, tamanho: number, cor: Color3): TextLabel
+	local t = Instance.new("TextLabel")
+	t.AnchorPoint = Vector2.new(0.5, 0)
+	t.Position = UDim2.new(0.5, 0, 0.2, y)
+	t.Size = UDim2.new(0.9, 0, 0, tamanho + 6)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.Garamond
+	t.TextSize = tamanho
+	t.TextColor3 = cor
+	t.TextStrokeColor3 = TINTA
+	t.TextTransparency = 1
+	t.Parent = tela
+	return t
 end
-local function pintar()
-	for nome, b in botoes do
-		b.TextTransparency = if pronta(nome) then 0 else 0.6
-		bordas[nome].Color = if nome == atual then OURO else Color3.fromRGB(70, 62, 78)
-		b.BackgroundTransparency = if nome == atual then 0.05 else 0.25
-	end
-end
-local function viajar(nome: string)
-	if pronta(nome) then
-		Viajar:FireServer(nome)
-	end
-end
-for i, nome in Regioes.ordem do
-	local b = Instance.new("TextButton")
-	b.LayoutOrder = i
-	b.Size = UDim2.new(1 / 6, -8, 1, 0)
-	b.BackgroundColor3 = TINTA
-	b.Font = Enum.Font.GothamMedium
-	b.TextSize = 16
-	b.TextColor3 = PAPEL
-	b.Text = i .. "  " .. Regioes.clima[nome].nome
-	b.AutoButtonColor = true
-	local limite = Instance.new("UISizeConstraint")
-	limite.MaxSize = Vector2.new(150, 46)
-	limite.Parent = b
-	local canto = Instance.new("UICorner")
-	canto.CornerRadius = UDim.new(0, 6)
-	canto.Parent = b
-	local borda = Instance.new("UIStroke")
-	borda.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	borda.Thickness = 1.5
-	borda.Parent = b
-	b.Parent = barra
-	b.Activated:Connect(function()
-		viajar(nome)
-	end)
-	botoes[nome], bordas[nome] = b, borda
-end
+local titulo, frase = letreiro(0, 64, PAPEL), letreiro(68, 24, OURO)
 
 local vez = 0
 local function chegar(nome: string)
-	if nome == atual then
-		return
-	end
+	local primeira = atual == nil
 	atual = nome
-	local c = Regioes.clima[nome]
-	Lighting.ClockTime = c.hora
-	Lighting.Brightness = c.brilho
-	Lighting.OutdoorAmbient = c.ambiente
-	Lighting.Ambient = c.ambiente:Lerp(Color3.new(), 0.35)
-	atmosfera.Color = c.nevoa
-	atmosfera.Decay = c.fundo
-	atmosfera.Density = c.densidade
-	atmosfera.Haze = c.bruma
-	nuvens.Color = c.nuvem
-	nuvens.Cover = c.cobertura
-	nuvens.Density = 0.7
+	local c = Regioes[nome]
+	local tempo = TweenInfo.new(if primeira then 0 else 2.2)
+	TweenService:Create(Lighting, tempo, { ClockTime = c.hora, Brightness = c.brilho, OutdoorAmbient = c.ambiente, Ambient = c.ambiente:Lerp(Color3.new(), 0.35) }):Play()
+	atmosfera:SetAttribute("Densidade", c.densidade)
+	atmosfera:SetAttribute("Bruma", c.bruma)
+	TweenService:Create(atmosfera, tempo, { Color = c.nevoa, Decay = c.fundo, Density = c.densidade, Haze = c.bruma }):Play()
+	TweenService:Create(nuvens, tempo, { Color = c.nuvem, Cover = c.cobertura }):Play()
+	for _, p in mar do
+		TweenService:Create(p, tempo, { Color = c.nevoa }):Play()
+	end
 	Terreno.WaterColor = c.agua
 	Terreno.WaterTransparency = 0.45
 	Terreno.WaterReflectance = 0.25
@@ -204,14 +151,13 @@ local function chegar(nome: string)
 	Terreno:SetMaterialColor(Enum.Material.LeafyGrass, c.grama2)
 	bruma.Color = ColorSequence.new(c.nevoa)
 	soltar(c.particula)
-	pintar()
 	vez += 1
 	local minha = vez
 	titulo.Text, frase.Text = c.nome, c.frase
 	for _, t in { titulo, frase } do
 		TweenService:Create(t, TweenInfo.new(0.7), { TextTransparency = 0, TextStrokeTransparency = 0.6 }):Play()
 	end
-	task.delay(3.5, function()
+	task.delay(3.2, function()
 		if minha == vez then
 			for _, t in { titulo, frase } do
 				TweenService:Create(t, TweenInfo.new(1.2), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
@@ -220,33 +166,7 @@ local function chegar(nome: string)
 	end)
 end
 
-local TECLAS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six }
-local function andar(vel: number)
-	local corpo = jogador.Character
-	local h = corpo and corpo:FindFirstChildOfClass("Humanoid")
-	if h then
-		h.WalkSpeed = vel
-	end
-end
-UserInputService.InputBegan:Connect(function(e, usado)
-	if usado then
-		return
-	end
-	local i = table.find(TECLAS, e.KeyCode)
-	if i then
-		viajar(Regioes.ordem[i])
-	elseif e.KeyCode == Enum.KeyCode.LeftShift then
-		andar(62)
-	end
-end)
-UserInputService.InputEnded:Connect(function(e)
-	if e.KeyCode == Enum.KeyCode.LeftShift then
-		andar(26)
-	end
-end)
-
--- Raio em zigue-zague que cai nas hastes do santuário de Raikō.
-local RAIOS = { Vector3.new(0, 128, -118), Vector3.new(-128, 92, -40), Vector3.new(130, 98, -66), Vector3.new(27, 127, -118), Vector3.new(-90, 80, -160) }
+------------------------------------------------------------ raios de Raikō
 local function raio(base: Vector3)
 	local p = base + Vector3.new(math.random(-20, 20), 190, math.random(-20, 20))
 	local partes: { Part } = {}
@@ -266,7 +186,7 @@ local function raio(base: Vector3)
 		table.insert(partes, s)
 		p = q
 	end
-	local clima = Regioes.clima.Raiko
+	local clima = Regioes.Raiko
 	Lighting.Brightness = clima.brilho + 3.5
 	Lighting.OutdoorAmbient = Color3.fromRGB(190, 204, 240)
 	task.wait(0.07)
@@ -289,54 +209,85 @@ local function raio(base: Vector3)
 		s:Destroy()
 	end
 end
-local CENTRO_RAIKO = Vector3.new(2, 0, 1202)
 task.spawn(function()
 	while true do
 		task.wait(2.5 + math.random() * 5)
 		if atual == "Raiko" then
-			raio(CENTRO_RAIKO + RAIOS[math.random(#RAIOS)])
+			raio(Lugares.raios[math.random(#Lugares.raios)])
 		end
 	end
 end)
 
--- Anéis dos observatórios giram devagar.
+------------------------------------------------------------ anéis que giram
 type Giro = { p: BasePart, rel: CFrame, centro: Vector3, vel: number }
-local aneis: { Giro } = {}
+local aneis: { [string]: { Giro } } = {}
+local mundo = workspace:WaitForChild("Mundo")
+for _, a in Lugares.aneis do
+	local lista = aneis[a.regiao] or {}
+	aneis[a.regiao] = lista
+	local grupo = mundo:WaitForChild(a.regiao):WaitForChild("Grande"):WaitForChild(a.grupo, 10)
+	for _, p in if grupo then grupo:GetChildren() else {} do
+		if p.Name == "Anel" and p:IsA("BasePart") then
+			table.insert(lista, { p = p, rel = CFrame.new(a.centro):ToObjectSpace(p.CFrame), centro = a.centro, vel = a.giro })
+		end
+	end
+end
+
+------------------------------------------------------------ de longe, só o que é grande
+-- Some só na tela deste jogador; no servidor tudo continua no lugar.
+local PERTO, LONGE = 150, 190 -- studs além da borda da região
+type Detalhe = { pasta: Instance, pai: Instance, lugar: Lugares.Lugar }
+local detalhes: { Detalhe } = {}
+for _, lugar in Lugares.lugares do
+	local pai = mundo:WaitForChild(lugar.id)
+	table.insert(detalhes, { pasta = pai:WaitForChild("Detalhe"), pai = pai, lugar = lugar })
+end
+
+local function fora(ponto: Vector3, lugar: Lugares.Lugar): number
+	return ((ponto - lugar.centro) * PLANO).Magnitude - lugar.raio
+end
+
 task.spawn(function()
-	local hikari = workspace:WaitForChild("Hikari")
-	local centros: { [string]: Vector3 } = { GrandeObservatorio = Vector3.new(2402, 77, 1068), PracaDoAstrolabio = Vector3.new(2402, 23, 1238), PrimeiroBrilho = Vector3.new(2290, 43, 1110) }
-	for grupo, centro in centros do
-		for _, p in (hikari:WaitForChild(grupo) :: Instance):GetChildren() do
-			if p.Name == "Anel" and p:IsA("BasePart") then
-				table.insert(aneis, { p = p, rel = CFrame.new(centro):ToObjectSpace(p.CFrame), centro = centro, vel = if grupo == "GrandeObservatorio" then 0.05 else 0.35 })
+	while true do
+		local onde = workspace.CurrentCamera.CFrame.Position
+		for _, d in detalhes do
+			local longe = fora(onde, d.lugar)
+			if longe < PERTO and d.pasta.Parent == nil then
+				d.pasta.Parent = d.pai
+				task.wait()
+			elseif longe > LONGE and d.pasta.Parent ~= nil then
+				d.pasta.Parent = nil
+				task.wait()
 			end
 		end
+		-- O lugar só muda quando se pisa nele. Nas pontes, continua o último.
+		local melhor, menor = nil :: string?, 0
+		for _, d in detalhes do
+			local dentro = fora(onde, d.lugar)
+			if dentro < menor then
+				melhor, menor = d.lugar.id, dentro
+			end
+		end
+		if melhor and melhor ~= atual then
+			chegar(melhor)
+		elseif not atual then
+			chegar("Aokiri")
+		end
+		task.wait(0.3)
 	end
 end)
 
 RunService.RenderStepped:Connect(function()
-	local cam = workspace.CurrentCamera
-	if cam then
-		ar.CFrame = CFrame.new(cam.CFrame.Position + cam.CFrame.LookVector * 34 + Vector3.new(0, if atual == "Raiko" then 30 else 6, 0))
-	end
-	if atual == "Hikari" then
+	local cam = workspace.CurrentCamera.CFrame
+	ar.CFrame = CFrame.new(cam.Position + cam.LookVector * 34 + Vector3.new(0, if atual == "Raiko" then 30 else 6, 0))
+	local lista = if atual then aneis[atual] else nil
+	if lista then
 		local t = os.clock()
 		local partes: { BasePart }, onde: { CFrame } = {}, {}
-		for i, a in aneis do
+		for i, a in lista do
 			partes[i] = a.p
 			onde[i] = CFrame.new(a.centro) * CFrame.Angles(0, t * a.vel, 0) * a.rel
 		end
 		workspace:BulkMoveTo(partes, onde, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 end)
-
-local function daqui()
-	chegar((jogador:GetAttribute("Regiao") or "Aokiri") :: string)
-end
-jogador:GetAttributeChangedSignal("Regiao"):Connect(daqui)
-Pronto.OnClientEvent:Connect(pintar)
-for _, nome in Regioes.ordem do
-	pasta:GetAttributeChangedSignal("Pronta_" .. nome):Connect(pintar)
-end
-daqui()
-pintar()

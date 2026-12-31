@@ -10,7 +10,7 @@ local Combate = require(script.Parent.Combate)
 local Remotes = ReplicatedStorage.Remotes
 
 export type Dados = {
-	titulo: string, frase: string, vida: number, vidaPorJogadorExtra: number, centro: Vector3, raioDaArena: number,
+	titulo: string, frase: string, vida: number, vidaPorJogadorExtra: number, centro: Vector3, frente: Vector3, raioDaArena: number,
 	alturaDaRaiz: number, andar: number, tamanho: number,
 }
 
@@ -279,7 +279,7 @@ function Chefe.novo(nome: string, C: Dados)
 				voo.voltar()
 			else
 				mudarEscala(1)
-				colocar(plano(C.centro), Vector3.new(0, 0, 1))
+				colocar(plano(C.centro), C.frente)
 				acao("Sentado")
 			end
 			aoReiniciar()

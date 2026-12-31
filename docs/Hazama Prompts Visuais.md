@@ -1,6 +1,6 @@
 # Hazama: prompts visuais
 
-Cada personagem tem dois prompts prontos para copiar: **Conceito** (só o personagem, para o modelador) e **No Roblox** (dentro do jogo, com jogadores em cena). São 203 entradas. Os prompts estão em inglês porque os geradores costumam responder melhor.
+Cada personagem tem dois prompts prontos para copiar: **Conceito** (só o personagem, para o modelador) e **No Roblox** (dentro do jogo, com jogadores em cena). São 212 entradas. Os prompts estão em inglês porque os geradores costumam responder melhor.
 
 Para pedir vistas de frente, lado e costas, acrescente no fim do Conceito: `Character turnaround sheet, front, side and back views, neutral pose.`
 
@@ -1612,4 +1612,49 @@ Environment concept art for a Roblox fantasy adventure game, wide high view with
 ### Hikari, a região
 ```
 Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a bright kingdom of light, green terraces, white and gold trees, a white marble observatory with a blue dome and giant golden rings around it, a round astrolabe plaza, a long library with columns, a shrine holding a small sun, pools reflecting constellations, floating islands.
+```
+
+### O mundo visto de cima
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: six floating islands arranged in a ring above a sea of mist, a misty bamboo valley, a dark green giant forest, a turquoise archipelago, snowy storm peaks, a crimson demon kingdom and a white and gold kingdom of light, all linked by glowing stone hanging bridges to a dark round altar island in the center, three small arena islets around the bamboo valley.
+```
+
+### Santuário da Origem
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a dark basalt floating island at dusk, a round altar carved with golden rings in the middle, jagged black rocks with orange cracks, six stone gates around the edge, each with a floating glowing seal of a different color, a colossal red gate in the distance, a coal-black dragon circling far above.
+```
+
+### A prova de Koda
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a small floating island covered by dense bamboo and fog, a round gray stone arena in the middle, lit paper lanterns marking a path, one red gate at the entrance.
+```
+
+### A prova de Kira
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a small floating island of snow at dawn, white-leaved trees, pale blue crystals, a round frozen arena with a crescent moon drawn in the ice, a blue-roofed shrine on the edge.
+```
+
+### A prova de Iron
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a small floating island of broken stone and autumn trees, a massive round fortress with battlements and a raised portcullis, six pillars inside, torches burning low.
+```
+
+### Feira das Varinhas, em Aokiri
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a ring of market stalls with striped awnings around a tall pole, strings of paper lanterns, wooden wands on display, a stone path, a turquoise river behind.
+```
+
+### Clareira de Iwane, em Shizume
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a forest clearing where giant roots have turned black and curled like claws around a round stone floor, dark purple glowing nodes on the roots, green mist, healthy giant trees in the background.
+```
+
+### A Montanha Rachada, em Raikō
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a snowy mountain split in two from top to bottom, blue light leaking from the crack, copper lightning rods on the ridge, lightning striking the peak at night.
+```
+
+### Aldeia Queimada, em Kurai
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: the charred frames of burned wooden houses on dark ground under a crimson sky, faint embers, one empty swing, dead black trees, a feeling of silence.
 ```

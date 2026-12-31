@@ -2,7 +2,7 @@ import os,sys;RAIZ=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 L=lambda p:open(RAIZ+'/'+p,encoding='utf-8').read()
 mod=lambda n,p:f'MOD["{n}"]=function() local script={{Parent=Srv}} '+L('src/'+p+'.luau').replace('--!strict','').replace('export type','type')+'\nend\n'
 srv=''.join(f'pasta("{n}",Srv) '+mod(n,'server/'+n) for n in('Combate','Chefe','Kira'))
-open(sys.argv[1],'w',encoding='utf-8').write('local MOSTRA=print\n'+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+mod('Config','shared/Config')+srv+'''
+open(sys.argv[1],'w',encoding='utf-8').write('local MOSTRA=print\n'+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+mod('Config','shared/Config')+mod('Chao','shared/Chao')+srv+'''
 local Config=require(Hz.Config) local Combate=require(Srv.Combate) local Chefe=require(Srv.Chefe) local C=Config.Koda
 local meio=V(C.centro.X,3,C.centro.Z) local longe=V(meio.X,3,meio.Z+C.raioDaArena+60)
 -- O modelo do Koda, só com o que o Chefe.luau usa.

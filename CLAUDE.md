@@ -1,13 +1,13 @@
 # Hazama (Roblox)
 
-RPG de magia em terceira pessoa. Esta versão testa só o combate: magias de Fogo (9 habilidades), Trovão (7) e Gelo (8), bonecos de treino e quatro chefes (Koda, Iron, Kira e Tenryū).
+RPG de magia em terceira pessoa. Esta versão tem o mundo para explorar e o combate: magias de Fogo (9 habilidades), Trovão (7) e Gelo (8), bonecos de treino e quatro chefes (Koda, Iron, Kira e Tenryū).
 
 - `src/shared/Config.luau`: todos os números e `Config.Magias` (o que cada magia oferece no livro). Balancear só aqui.
 - `src/server/Combate.luau`: dano, escudo, queimadura e combo.
 - `src/server/Fogo.luau`: habilidades de Fogo (só cálculo). `segundo` guarda o que acontece no segundo toque.
 - `src/server/Chefe.luau`: base comum dos chefes (mover, ferir, avisar, começo e fim da luta).
 - `src/server/Koda.luau`, `Iron.luau` e `Kira.luau`: só os ataques de cada um. Os reflexos da Kira ficam em `workspace.Reflexos` e quebram com um golpe.
-- `src/server/Tenryu.luau`: luta do dragão no `workspace.Altar`. O servidor move só a cabeça e doze caixas de acerto; `AnimarTenryu.client.luau` desenha o corpo seguindo o rastro. Fora da luta ele voa em volta do mundo. Chefe que voa passa um `Voo` para `Chefe.iniciar`.
+- `src/server/Tenryu.luau`: luta do dragão no `workspace.Altar`. O servidor move só a cabeça e doze caixas de acerto; `AnimarTenryu.client.luau` desenha o corpo seguindo o rastro. Fora da luta ele voa em volta do Santuário da Origem. Chefe que voa passa um `Voo` para `Chefe.iniciar`.
 - `src/client/EfeitosTenryu.luau`: ataques do dragão. `src/client/AurasDosChefes.luau`: aura, segunda fase e efeito de cada `Acao` dos quatro chefes. A aura da Kira some no truque dos espelhos, senão entrega qual é a verdadeira.
 - `src/server/CampoDeTreino.luau`: bonecos.
 - `src/server/Principal.server.luau`: jogadores, varinha, mana, kits e validação.
@@ -21,11 +21,11 @@ RPG de magia em terceira pessoa. Esta versão testa só o combate: magias de Fog
 - `src/client/Controle.client.luau`: teclas, mira e tela.
 - `src/mundo/*.model.json`: gerados por `cd ferramentas && python3 arenas.py` (usa `caes.py`, `kira.py`, `altar.py`, `tenryu.py`, `detalhe.py` e `modelos.py`). Não editar à mão.
 - `src/client/Varinha.luau`: cada cliente desenha a varinha de todos e a põe na mão a cada quadro, sem solda.
-- Modelos antigos, vídeos e zips ficam na Release `arquivo-2026-12-31`, fora do Git. O `Hazama.rbxlx` de cada versão também vai numa Release, nunca num commit.
+- Modelos antigos, vídeos e zips ficam na Release `arquivo-2026-12-31`, fora do Git. O `Hazama.rbxl` de cada versão também vai numa Release, nunca num commit.
 - `src/server/Gelo.luau` e `src/client/EfeitosGelo.luau`: magia de Gelo. `Combate.esfriar` acumula Frio; cheio, congela. A Muralha e a Armadura de Geada agem dentro de `Combate.ferirJogador`.
 
 Regras: o servidor decide dano, mana e recarga; o cliente pede e desenha. Código em português.
-Montar o lugar: `rojo build -o Hazama.rbxlx`.
+Montar o lugar: `rojo build -o Hazama.rbxl` (formato binário: 5 MB em vez de 56).
 
 ## O Despertar
 
@@ -70,15 +70,19 @@ Com o servidor MCP do Roblox Studio ligado, confira cada mudança no jogo, nunca
 3. Para cada habilidade: usar, capturar no golpe, 0,1 s, 0,3 s e 1 s depois. Descrever o que está fraco, ajustar e capturar de novo.
 4. Ordem: malhas dos chefes e varinha, andar/correr/esquivar, Bola de Fogo, Muro, Nuvem de Tempestade, e só então as outras.
 
-## Regiões (lugar separado, só para ver)
+## O mundo
 
-`regioes.project.json` monta `Hazama regioes.rbxlx`, à parte do jogo: `ferramentas/bin/rojo build regioes.project.json -o "Hazama regioes.rbxlx"`. Teclas 1 a 6 viajam entre Aokiri, Shizume, Mizukage, Raikō, Kurai e Hikari.
+Tudo num lugar só. As seis regiões ficam em volta do Santuário da Origem (a arena de Tenryū); as arenas de Koda, Kira e Iron são ilhas ao lado de Aokiri. Essa disposição foi proposta do Claude, a história não define distância nem direção.
 
-- `ferramentas/regioes/lugares.py`: o desenho de cada região. `base.py`: terreno, casas, pagodes, torii, árvores e o visualizador. Cada região tem cerca de 448 studs de lado.
-- `cd ferramentas/regioes && python3 gerar.py [regiao]` grava `src/regioes/mundo` (peças) e `src/regioes/dados` (terreno). Não editar esses dois à mão: quem ajustar algo no Studio deve passar a mudança para o `lugares.py`, senão ela se perde na próxima geração.
-- `python3 previas.py` refaz `Regioes previa.jpg` e `previas-regioes/`. São do visualizador, não do Studio.
-- O terreno só aparece com o jogo rodando: `Servidor.server.luau` o ergue com `WriteVoxels`. Clima, cores e partículas ficam em `Regioes.luau` e `Cliente.client.luau`.
-- Ainda não tem luta, bicho, missão nem ligação com o combate.
+- `ferramentas/regioes/lugares.py`: o desenho de cada lugar, conforme a história. `base.py`: terreno, casas, árvores e o visualizador. Cada região tem cerca de 448 studs de lado.
+- `cd ferramentas/regioes && python3 mundo.py` gera tudo: `src/mundo/regioes` (peças), `src/terreno` (chão em letras), `src/shared/Lugares.luau` (centros, chegadas, pontos do mapa) e `src/shared/MapaDoMundo.luau` (o desenho do mapa). Posição e giro de cada região estão em `ONDE`. Nada disso se edita à mão: quem ajustar algo no Studio passa a mudança para o `lugares.py`.
+- `ferramentas/mover.py`: põe as arenas no lugar delas no mundo; o `arenas.py` já chama. Mudou uma arena de lugar: mudar `LUGAR` nele, `ONDE` no `mundo.py` e `centro` no Config. O piso das arenas precisa ficar na altura 0,2.
+- `src/server/Mundo.server.luau`: ergue o terreno com `WriteVoxels`, leva pelo mapa (RemoteEvent `Viajar`, recusado em combate) e devolve quem cai.
+- `src/client/Clima.client.luau`: luz, névoa, partículas e raios de cada lugar, cores em `src/shared/Regioes.luau`. Também esconde a pasta `Detalhe` de região distante, só naquele cliente.
+- `src/client/Mapa.luau`: mapa pequeno no canto superior esquerdo e grande na tecla M. Usa EditableImage, com a mesma permissão das malhas; sem ela, desenha círculos.
+- `src/shared/Chao.luau`: acha o chão embaixo de um ponto. Usar sempre este, porque o mundo não é mais plano.
+- `python3 previas.py` refaz `Regioes previa.jpg` e `previas-regioes/`. `python3 ferramentas/testes/mapa.py [x z]` desenha a tela do mapa. São do visualizador, não do Studio.
+- As regiões ainda não têm bicho, missão nem os outros chefes.
 
 ## Trabalho em dupla
 
@@ -88,7 +92,7 @@ O Vitor mexe no projeto junto com o Caio. Regras do Vitor, de 31/12/2026:
 2. Só juntar o PR depois que o Vitor responder que aprova.
 3. Antes de começar e de novo antes de abrir o PR: `git fetch` e ler os commits e PRs novos. Se houver, verificar se dão conflito com o que foi feito (`git merge-tree --write-tree origin/main <ramo>`) e avisar.
 
-Nunca forçar o envio. Os `.rbxlx` ficam fora do Git: gerar com o rojo.
+Nunca forçar o envio. Os `.rbxl` e `.rbxlx` ficam fora do Git: gerar com o rojo.
 
 ## Primeira vez neste projeto
 
@@ -96,7 +100,7 @@ Nunca forçar o envio. Os `.rbxlx` ficam fora do Git: gerar com o rojo.
 
 Depois de qualquer mudança no código: `bash ferramentas/testar.sh` (tipos, compilação e regras). Mexeu no livro ou na tela: `python3 ferramentas/testes/livro.py` e `tela.py`, que avisam textos cortados. `tela_corpo.luau` é uma cópia de parte do `Controle.client.luau`; atualizar junto.
 
-No fim, montar o jogo com `ferramentas/bin/rojo build default.project.json -o Hazama.rbxlx`.
+No fim, montar o jogo com `ferramentas/bin/rojo build default.project.json -o Hazama.rbxl`.
 
 Documento do jogo: editar `docs/gerador/content.js` e gerar com `cd docs/gerador && npm install && node build.js`. Mudou o jogo, mudou o documento e o `docs/Hazama Prompts Visuais.md`.
 
@@ -114,6 +118,7 @@ Documento do jogo: editar `docs/gerador/content.js` e gerar com `cd docs/gerador
 
 - Roblox, terceira pessoa, só magia, com varinha. Público, começando pelos amigos. São 11 magias; Estelar, Tempo e Sombra são raras. Moeda: Lume.
 - Kit de 4 normais e 1 suprema, montado livremente. Teclas 1 a 5. Explicação só ao passar o mouse.
+- Tudo num arquivo só, com as regiões no mesmo mundo. Mapa no canto superior esquerdo.
 - Vida e mana no canto superior direito. Habilidades sem som e sem imagem.
 - Fogo (9): Bola de Fogo, Rugido do Leão, Redemoinhos, Correntes Ardentes, Muro de Chamas, Asas de Brasa, Escudo da Fênix, Encarnação das Chamas (normal, aumenta o dano) e Sol Caído (suprema, o boneco puxa o sol sem correntes).
 - Trovão (7): Lanças Elétricas, Raio em Cadeia, Fio Condutor, Inversão de Polaridade, Sobrecarga, Orbes Elétricas e Nuvem de Tempestade (suprema, escurece a tela).
@@ -134,6 +139,6 @@ Próximos passos, nesta ordem:
 
 Magia de Gelo, primeira versão, feita em 31/12 a pedido do Caio: também sem confirmação no Studio. Faltam Lâmina Fria, Silêncio Branco, Casulo e Fortaleza de Gelo, que são de apoio ao grupo.
 
-As seis regiões têm uma primeira versão visual, vista só no visualizador. Falta ele aprovar o visual e decidir o tamanho final do mapa.
+As seis regiões foram refeitas conforme a história e juntadas ao combate, com mapa. Vistas só no visualizador. Falta ele ver no Studio, aprovar a disposição do mundo e decidir o tamanho final.
 
 Proposta feita e ainda sem resposta dele: uma segunda suprema para Fogo e para Trovão.

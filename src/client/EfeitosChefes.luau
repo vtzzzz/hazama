@@ -308,7 +308,8 @@ function E.Nevoa(d)
 	if atmosfera then
 		animar(atmosfera, 0.6, { Density = 0.52, Haze = 3.2 })
 		task.delay(d.tempo, function()
-			animar(atmosfera, 1.5, { Density = 0.33, Haze = 1.6 })
+			-- Volta ao clima de onde a câmera está agora.
+			animar(atmosfera, 1.5, { Density = (atmosfera:GetAttribute("Densidade") :: number?) or 0.33, Haze = (atmosfera:GetAttribute("Bruma") :: number?) or 1.6 })
 		end)
 	end
 end

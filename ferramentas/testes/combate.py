@@ -20,7 +20,7 @@ local jogadores={}
 local Players:any={GetPlayerFromCharacter=function(_,c) return c.jog end}
 local function inst(attrs) local o:any={a=attrs or {}} function o:GetAttribute(k) return self.a[k] end function o:SetAttribute(k,v) self.a[k]=v end function o:FindFirstChildOfClass() return self.hum end function o:FindFirstChild() return nil end return o end
 local Config:any=(function() '''+strip(cfg)+''' end)()
-local game:any={GetService=function(_,n) if n=="Players" then return Players end return {Hazama={Config="c"},Remotes={NumeroDeDano={FireAllClients=function() end}}} end}
+local game:any={GetService=function(_,n) if n=="Players" then return Players end return {Hazama={Config="c",Chao="ch"},Remotes={NumeroDeDano={FireAllClients=function() end}}} end}
 local require:any=function() return Config end
 local C:any=(function() '''+strip(com)+''' end)()
 local function ok(n,a,b) assert(math.abs(a-b)<1e-6,n.." esperado "..b.." veio "..a) print("ok",n) end
@@ -55,7 +55,7 @@ pj.a.AsasAtivas=false; local r:any=inst({Reflexo=true,Vulneravel=true}); r.hum={
 C.ferir(j,r,1); assert(quebrou and r.a.Vulneravel==false) print("ok reflexo quebra com um golpe")
 pj.a.EncarnadoDesde=relogio-4; f.a.Exposto=false; f.a.Armadura=nil; f.hum.Health=1000; C.ferir(j,f,100); ok("encarnacao 4 s: +30%",f.hum.Health,870)
 end)()
-'''+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+mod('Config','shared/Config')+srv+'''
+'''+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+mod('Config','shared/Config')+mod('Chao','shared/Chao')+srv+'''
 -- Arena, Frio, armadura e muralha, com posições de verdade.
 local Config=require(Hz.Config) local Combate=require(Srv.Combate) local Gelo=require(Srv.Gelo) local F,M=Config.Gelo.frio,Config.Gelo.muralha local BRANCO=Color3.new() Combate.iniciar()
 local j,p,vida,raiz=novoJogador("Mago",V(0,3,0)) local function perdeu(m) return 10000-m:FindFirstChildOfClass("Humanoid").Health end

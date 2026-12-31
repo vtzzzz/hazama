@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Hazama.Config)
+local Chao = require(ReplicatedStorage.Hazama.Chao)
 local Combate = require(script.Parent.Combate)
 local Efeito = ReplicatedStorage.Remotes.Efeito
 
@@ -18,11 +19,7 @@ local muros: { { onde: CFrame, tamanho: Vector3, ate: number } } = {}
 local tiros: { [Player]: number } = {}
 
 local function chaoEm(ponto: Vector3): Vector3
-	local filtro = RaycastParams.new()
-	filtro.FilterType = Enum.RaycastFilterType.Include
-	filtro.FilterDescendantsInstances = { workspace.Chao, workspace.Arena.Piso, workspace.Fortaleza.Piso, workspace.Santuario.Piso, workspace.Altar.Piso }
-	local achado = workspace:Raycast(ponto + Vector3.new(0, 20, 0), Vector3.new(0, -200, 0), filtro)
-	return if achado then achado.Position else ponto
+	return Chao.em(ponto, 20) or ponto
 end
 
 local function semJogadores(): RaycastParams

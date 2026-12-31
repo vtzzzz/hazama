@@ -79,17 +79,23 @@ class Regiao:
             if t>.1:
                 for e in(-1,1):
                     Zz=-e*u;Xx=np.cross(v,Zz);s.p('Wedge',(esp,L,t),c+q@(m+e*u*(w1/2+t/2)),cor,q@np.column_stack([Xx,v,Zz]),mat,0.,n)
-    def telhado(s,x,y,z,W,D,alt,cor,cr,ang=0,esp=.7,pico=True,beiral=1.18):
+    def telhado(s,x,y,z,W,D,alt,cor,cr,ang=0,esp=.7,pico=True,beiral=1.18,costela=False):
         """Telhado oriental de duas águas curvas, com cumeeira e pontas levantadas."""
         R=eul(0,ang,0);c=np.array([x,y,z],float);k=.62
         a0=(W*beiral,D*beiral);a1=(W*k,D*k);a2=(max(W-D*.95,1.2),.6) if W>=D else (.6,max(D-W*.95,1.2))
         s.aba(c,*a0,*a1,alt*.34,esp,cor,R=R);s.aba(c+[0,alt*.34,0],*a1,*a2,alt*.66,esp,cor,R=R)
+        if costela: # telhas em relevo nas duas águas maiores
+            n=int(W*k/2.6)
+            for sz in(-1,1):
+                for i in range(n):
+                    px=(i-(n-1)/2)*2.6;p=lambda a,yy:c+R@np.array([px,yy,sz*a[1]/2]);s.viga(p(a0,.45),p(a1,alt*.34+.45),.42,mix(cor,(0,0,0),.25),'Slate','Telhado')
+                    if abs(px)<a2[0]/2+1: s.viga(p(a1,alt*.34+.45),p(a2,alt+.45),.42,mix(cor,(0,0,0),.25),'Slate','Telhado')
         for sx in(-1,1):
             for sz in(-1,1):
                 q=lambda a,yy:c+R@np.array([sx*a[0]/2,yy,sz*a[1]/2]);s.viga(q(a0,.15),q(a1,alt*.34+.3),.8,cr,'Metal','Telhado');s.viga(q(a1,alt*.34+.3),q(a2,alt+.3),.7,cr,'Metal','Telhado')
                 s.viga(q(a0,.1),q((a0[0]*1.09,a0[1]*1.09),1.5),.75,cr,'Metal','Telhado')
         if pico: s.b((a2[0]+1.6,1.1,1.1) if W>=D else (1.1,1.1,a2[1]+1.6),c+[0,alt+.5,0],cr,R,'Metal',0,'Telhado')
-    def casa(s,x,z,W=18,D=14,alt=8,ang=0,par=(226,214,190),mad=(92,58,40),tel=(58,66,82),cr=(176,140,74),y=None,luz=(255,196,110),andares=1,base=1.6,pedra=(120,118,122)):
+    def casa(s,x,z,W=18,D=14,alt=8,ang=0,par=(226,214,190),mad=(92,58,40),tel=(58,66,82),cr=(176,140,74),y=None,luz=(255,196,110),andares=1,base=1.6,pedra=(120,118,122),costela=False):
         """Casa de madeira e papel, com varanda, porta e janelas acesas."""
         y=s.h(x,z) if y is None else y;R=eul(0,ang,0);c=np.array([x,y,z],float);q=lambda a,b,d:c+R@np.array([a,b,d],float)
         s.b((W+6,base+4,D+6),q(0,base/2-2,0),pedra,R,'Slate');s.b((8,base*.5+1,3),q(0,base*.25-.5,D/2+4),pedra,R,'Slate')
@@ -107,7 +113,11 @@ class Regiao:
                     s.b((2.9,a*.42,.3),q(px,yy+a*.54,sz*(d/2+.08)),luz,R,'Neon');s.b((.25,a*.44,.4),q(px,yy+a*.54,sz*(d/2+.12)),mad,R,'Wood');s.b((3.1,.25,.4),q(px,yy+a*.54,sz*(d/2+.12)),mad,R,'Wood')
             if k==0: s.b((4.4,a*.72,.4),q(0,yy+a*.36,d/2+.1),mad,R,'Wood')
             else: s.b((w*1.24,.4,d*1.24),q(0,yy+.1,0),mad,R,'Wood')
-            yy+=a;ult=k==andares-1;s.telhado(*q(0,yy-.2,0),w*1.12,d*1.12,(d*.52 if ult else a*.36),tel,cr,ang) if ult else s.aba(q(0,yy-.2,0),w*1.42,d*1.42,w*.8,d*.8,a*.32,.7,tel,R=R)
+            yy+=a;ult=k==andares-1;s.telhado(*q(0,yy-.2,0),w*1.12,d*1.12,(d*.52 if ult else a*.36),tel,cr,ang,costela=costela) if ult else s.aba(q(0,yy-.2,0),w*1.42,d*1.42,w*.8,d*.8,a*.32,.7,tel,R=R)
+        if W>=14:
+            for e in(-1,1):
+                s.lamp(*q(e*3.4,base+alt*.66,D/2+1.6),luz,1.3);s.b((.35,2.2,.35),q(e*(W/2+2.4),base+1.1,D/2+2.6),mad,R,'Wood');s.b(((W-6)/2,.3,.3),q(e*(W/4+1.7),base+2,D/2+2.6),mad,R,'Wood')
+            for k in range(3): s.b((1.35,2.1,.12),q((k-1)*1.45,base+alt*.72-1,D/2+.5),tel,R,'Fabric',0,'Folha')
         s.livre.append((x,z,max(W,D)*.75));s.luz(q(0,base+alt*.6,D/2+3),luz,26,1)
     def pagode(s,x,z,L=22,n=5,alt=9,par=(222,210,186),mad=(150,44,34),tel=(48,58,72),cr=(212,166,76),y=None,luz=(255,190,104)):
         y=s.h(x,z) if y is None else y;s.b((L*1.6,6,L*1.6),(x,y-1.4,z),(118,116,122),None,'Slate');s.b((L*1.35,1.4,L*1.35),(x,y+2.2,z),(136,132,134),None,'Slate');yy=y+2.8
@@ -151,11 +161,13 @@ class Regiao:
         larg=larg or alt*.8;p=np.array([x,y-1,z],float);a=s.rng.uniform(0,6.28);pts=[p]
         for k in range(3): a+=s.rng.uniform(-1.3,1.3);p=p+np.array([math.cos(a)*alt*torta,alt*.27,math.sin(a)*alt*torta]);pts.append(p)
         for k,(u,v) in enumerate(zip(pts,pts[1:])): s.viga(u,v,alt*(.1-.022*k),tronco,'Wood',forma='Cylinder')
-        t=pts[-1]
+        t=pts[-1];esc=mix(copa,(20,30,50),.24);cla=mix(copa,(255,250,220),.2)
         for k in range(n):
-            an=k*2.4;r=larg*.36*(k>0)*s.rng.uniform(.8,1.15);w=larg*s.rng.uniform(.48,.68);c=t+[math.cos(an)*r,s.rng.uniform(-.06,.14)*larg+(larg*.12 if k==0 else 0),math.sin(an)*r]
+            an=k*2.4+a;r=larg*.34*(k>0)*s.rng.uniform(.85,1.15);w=larg*s.rng.uniform(.46,.6);c=t+[math.cos(an)*r,s.rng.uniform(-.08,.04)*larg,math.sin(an)*r]
             if 0<k<4: s.viga(pts[2],c,alt*.03,tronco,'Wood')
-            s.el((w,w*.56,w*s.rng.uniform(.85,1.1)),c,mix(copa,(255,255,255),.05+.12*(k%3==0)) if k%2 else copa,eul(0,s.rng.uniform(0,90),0),mat,tr=tr)
+            s.el((w,w*.66,w*s.rng.uniform(.88,1.1)),c,esc if k%2 else copa,eul(s.rng.uniform(-8,8),s.rng.uniform(0,90),s.rng.uniform(-8,8)),mat,tr=tr)
+        for k in range(n//2+1 if n>0 else 0):
+            an=k*2.1+a;r=larg*.17*(k>0);w=larg*s.rng.uniform(.34,.48);s.el((w,w*.7,w),t+[math.cos(an)*r,larg*(.2 if k else .28),math.sin(an)*r],cla if k%2==0 else copa,eul(0,k*40,0),mat,tr=tr)
     def pinheiro(s,x,y,z,alt=20,cor=(58,92,70),neve=None):
         s.cil(alt*.06,alt*.5,(x,y+alt*.2,z),(78,58,48),'Wood')
         for k in range(3):
@@ -181,6 +193,46 @@ class Regiao:
         R=np.eye(3) if R is None else R;c=np.array(c,float)
         for k in range(int(n*arco)):
             a=2*math.pi*(k+.5)/n;s.b((esp,esp,2*math.pi*r/n*1.06),c+R@np.array([r*math.cos(a),0,r*math.sin(a)]),cor,R@eul(0,-math.degrees(a),0),mat,0,nome)
+    def bordas(s,pts,larg,cor=(140,136,138),mat='Slate',cada=6.5):
+        """Pedras baixas dos dois lados de um caminho e lajes soltas no meio."""
+        for (x0,z0),(x1,z1) in zip(pts,pts[1:]):
+            L=math.hypot(x1-x0,z1-z0);n=max(1,int(L/cada));dx,dz=(x1-x0)/L,(z1-z0)/L;an=math.degrees(math.atan2(dx,dz))
+            for k in range(n):
+                t=(k+.5)/n;x,z=x0+(x1-x0)*t,z0+(z1-z0)*t
+                if abs(x)>206 or abs(z)>206 or s.fora[int((z+MEIO)/4),int((x+MEIO)/4)]: continue
+                for e in(-1,1):
+                    if s.rng.uniform()<.72: px,pz=x+dz*e*(larg+.6),z-dx*e*(larg+.6);w=s.rng.uniform(1.4,2.6);s.b((w,s.rng.uniform(.9,1.7),w*1.3),(px,s.h(px,pz)+.2,pz),cor,eul(s.rng.uniform(-9,9),an+s.rng.uniform(-20,20),s.rng.uniform(-9,9)),mat,0,'Traco')
+                px,pz=x+dz*s.rng.uniform(-.5,.5)*larg,z-dx*s.rng.uniform(-.5,.5)*larg;s.b((s.rng.uniform(2.6,4.4),.35,s.rng.uniform(2,3)),(px,s.h(px,pz)+.08,pz),mix(cor,(255,255,255),.1),eul(0,an+s.rng.uniform(-14,14),0),mat,0,'Traco')
+    def moita(s,x,y,z,cor=(96,134,66),t=4,flor=None,mat='LeafyGrass'):
+        for k in range(3): a=k*2.1;w=t*s.rng.uniform(.6,1);s.el((w,w*.72,w),(x+math.cos(a)*t*.32,y+w*.2,z+math.sin(a)*t*.32),mix(cor,(20,30,40),.12*k),eul(0,k*40,0),mat)
+        if flor:
+            for k in range(4): a=k*1.7+x;s.el((.8,.7,.8),(x+math.cos(a)*t*.4,y+t*.44,z+math.sin(a)*t*.4),flor,None,'SmoothPlastic')
+    def capim(s,x,y,z,cor=(132,164,84),alt=3):
+        for k in range(5): a=k*1.26;s.b((.45,alt*s.rng.uniform(.7,1.1),.18),(x+math.cos(a)*.8,y+alt*.36,z+math.sin(a)*.8),cor,eul(math.sin(a)*16,0,-math.cos(a)*16),'Grass',0,'Folha')
+    def cerca(s,pts,cor=(110,78,54),alt=3.2,cada=6):
+        for a,b in zip(pts,pts[1:]):
+            n=max(1,int(math.dist(a,b)/cada));q=[np.array([a[0]+(b[0]-a[0])*k/n,0,a[1]+(b[1]-a[1])*k/n]) for k in range(n+1)]
+            for v in q: v[1]=s.h(v[0],v[2])
+            for v in q: s.b((.6,alt+1,.6),v+[0,alt/2-.4,0],cor,None,'Wood')
+            for u,v in zip(q,q[1:]): [s.viga(u+[0,alt*f,0],v+[0,alt*f,0],.32,cor) for f in(.45,.85)]
+    def cascata(s,x,z,ang,larg=18,alt=46,cor=(150,214,226)):
+        """Água que cai da borda da ilha."""
+        y=s.agua;R=eul(0,ang,0);q=lambda *v:np.array([x,y,z],float)+R@np.array(v,float)
+        for k,(w,d,t) in enumerate(((1,0,.35),(.62,1,.3),(.3,1.7,.2))): s.b((larg*w,alt,.7),q((k-1)*larg*.1,-alt/2+.2,3+d),mix(cor,(255,255,255),.22*k),R@eul(-3,0,0),'Glass',t,'Luz')
+        for k in range(5): s.el((larg*.4,3.4,4),q((k-2)*larg*.2,-alt+1,4.5),(236,248,250),None,'SmoothPlastic','Luz',.45)
+    def arena(s,x,z,r,cor,luz,y=None,mat='Slate',traco='Neon'):
+        """Praça de luta vazia, pronta para receber um chefe: piso, dois anéis e raios gravados."""
+        y=s.plano(x,z,r+3,y,14) if y is None else s.plano(x,z,r+3,y,14);s.cil(r*2,.8,(x,y+.1,z),cor,mat,'Forma');s.anel((x,y+.55,z),r*.96,.9,mix(cor,(0,0,0),.3),n=44,mat=mat,nome='Traco');s.anel((x,y+.55,z),r*.6,.4,luz,n=34,mat=traco,nome='Traco')
+        for k in range(8): a=k*math.pi/4+.39;s.b((.45,.3,r*.3),(x+math.cos(a)*r*.77,y+.52,z+math.sin(a)*r*.77),luz,eul(0,90-math.degrees(a),0),traco,0,'Traco')
+        s.livre.append((x,z,r+6));return y+.5
+    def fragmento(s,p,t=3,cor=(176,72,255)):
+        """Pedaço da essência de Kurazane: cristal escuro com luz roxa por dentro."""
+        for k in range(4): R=eul(*s.rng.uniform(-60,60,3));s.b((t*.34,t*s.rng.uniform(.8,1.5),t*.34),np.array(p,float)+R@np.array([0,t*.2,0]),(34,16,44) if k%2 else cor,R,'Glass' if k%2 else 'Neon',0,'Cristal')
+        s.luz(p,cor,26,1.5)
+    def varinha(s,p,cor=(150,146,146),alt=2.6,luz=None):
+        """Varinha fincada no chão."""
+        d=s.rng.uniform(-.22,.22,2);p=np.array(p,float);q=p+[d[0]*alt,alt,d[1]*alt];s.viga(p,q,.24,cor,'Wood','Traco','Cylinder')
+        if luz: s.p('Ball',(.6,)*3,q,luz,None,'Neon',0.,'Luz')
     def escada(s,a,b,larg,cor=(136,134,138),mat='Slate',passo=1.1):
         a=np.array(a,float);b=np.array(b,float);n=max(2,int(abs(b[1]-a[1])/passo));d=(b-a)*[1,0,1];L=np.linalg.norm(d);R=alinhar([0,0,1],d)
         for k in range(n): t=(k+.5)/n;q=a*(1-t)+b*t;s.b((larg,passo*3,L/n*1.15),q-[0,passo,0],cor,R,mat)
@@ -255,6 +307,11 @@ class Cena:
         for g,p,cor,al,fo in reg.luzes:
             dd=np.linalg.norm(m-np.array(p),axis=1);k=dd<al*1.4;ex[k]+=(np.clip(1-dd[k]/(al*1.4),0,1)**2*fo)[:,None]*np.array(cor)/255
         s.pc+=np.where(s.E[:,None]==1,0,c*ex*ceu.get('lanterna',.6))
+    def topo(s,k=.8):
+        """Vista de cima, sem perspectiva: k pontos por stud. Devolve RGBA com fundo vazio."""
+        L=int(2*MEIO*k);T=s.T;q=np.stack([(T[...,0]+MEIO)*k,(T[...,2]+MEIO)*k,1/(3000-T[...,1])],-1);img=np.zeros((L,L,3))-1;zb=np.full((L,L),1e9);o=s.A>.6
+        a=(np.zeros(3),1e8,2e8,s.SM,0.,np.zeros(3),s.ss,s.sr,.5);i=np.nonzero(o)[0];_tinta(img,zb,q[i],T[i],s.pc[i],np.ones(len(i)),np.ones(len(i),bool),*a,s.E[i],np.zeros(3))
+        al=(img[...,0]>=0);return np.dstack([np.clip(img,0,1)**.9*255,al*255]).astype('uint8')
     def ver(s,olho,alvo,W=960,H=540,fov=60,nevoa=None):
         olho=np.array(olho,float);f=un(np.array(alvo,float)-olho);r=un(np.cross(f,[0,1,0]));u=np.cross(r,f);k=H/2/math.tan(math.radians(fov/2));cz=np.array(s.ceu['zenite']);ch=np.array(s.ceu['nevoa'])
         yy,xx=np.mgrid[0:H,0:W];dr=f+((xx+.5-W/2)/k)[...,None]*r+((H/2-yy-.5)/k)[...,None]*u;dr/=np.linalg.norm(dr,axis=-1,keepdims=True);t=np.clip(dr[...,1]*2.2,0,1)[...,None]**.7;img=ch*(1-t)+cz*t
