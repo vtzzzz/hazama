@@ -220,7 +220,7 @@ module.exports=[
 ]],
 ["h1","O combate"],
 ["h2","Como montar o kit"],
-["p","Cada magia tem 12 habilidades desenhadas, 3 de cada papel: dano, controle, suporte e proteção. Em cada papel, duas são normais e uma é suprema, marcada com (S). Fogo e Trovão são as exceções: têm as listas próprias que você escolheu, com 9 no Fogo e 7 no Trovão."],
+["p","Cada magia tem 12 habilidades desenhadas, 3 de cada papel: dano, controle, suporte e proteção. Em cada papel, duas são normais e uma é suprema, marcada com (S). Fogo e Trovão são as exceções: têm as listas próprias que você escolheu, com 9 no Fogo e 7 no Trovão. No Gelo, 8 das 12 já estão programadas."],
 ["ol",[
  "O kit tem 5 espaços: 4 habilidades normais (teclas 1, 2, 3 e 4) e 1 suprema (tecla 5). No celular, são 5 botões.",
  "O jogador mistura os papéis como quiser. Não existe classe fixa.",
@@ -363,6 +363,8 @@ module.exports=[
 ["ol",[
  "O jogo vai para o Roblox, é só de magia e será público, começando pelos amigos.",
  "Cada jogador recebe uma magia aleatória. A família também é sorteada, junto com ela.",
+ "Cada jogador tem uma magia só e não pode trocá-la dentro do jogo.",
+ "O jogo não ensina a vencer os chefes: o jogador descobre sozinho.",
  "As magias têm raridade. Estelar e Tempo são lendárias, e Sombra é rara. Todas saem no sorteio.",
  "A câmera é em terceira pessoa.",
  "Cada família fortalece uma magia específica.",
@@ -407,8 +409,10 @@ module.exports=[
 ["h2","O que já existe no protótipo"],
 ["ol",[
  "Magia de Fogo completa, com as 9 habilidades da lista nova.",
- "Livro de Magias (B): explica as habilidades e monta o kit. As outras nove magias já aparecem nele, só para leitura. O kit ainda não fica salvo entre partidas.",
+ "Livro de Magias (B): explica as habilidades e monta o kit. As outras magias aparecem nele só para leitura. O kit ainda não fica salvo entre partidas.",
  "Magia de Trovão completa, com as 7 habilidades da segunda lista e a passiva da Descarga.",
+ "Magia de Gelo, primeira versão, com 8 habilidades e a passiva do Frio: Estaca de Gelo, Nevasca Curta, Chão Congelado, Muralha Glacial, Trilha de Gelo, Armadura de Geada, Coroa de Inverno e Zero Absoluto. Faltam Lâmina Fria, Silêncio Branco, Casulo e Fortaleza de Gelo.",
+ "O Despertar: na primeira entrada, o jogo sorteia entre Fogo, Trovão e Gelo e guarda o resultado.",
  "Efeitos com formas 3D próprias, criadas pelo próprio jogo ao abrir: labaredas, redemoinho, asas, elos, lanças e nuvem. Não dependem mais de importar imagem. Os rastros pretos saíram.",
  "Habilidades sem som, como você pediu. Um ajuste no arquivo de números liga de novo.",
  "Animação de corpo inteiro para cada habilidade: arremessar, puxar as correntes, erguer o muro, rugir, puxar o sol e outras.",

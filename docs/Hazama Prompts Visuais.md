@@ -1,6 +1,6 @@
 # Hazama: prompts visuais
 
-Cada personagem tem dois prompts prontos para copiar: **Conceito** (só o personagem, para o modelador) e **No Roblox** (dentro do jogo, com jogadores em cena). São 187 entradas. Os prompts estão em inglês porque os geradores costumam responder melhor.
+Cada personagem tem dois prompts prontos para copiar: **Conceito** (só o personagem, para o modelador) e **No Roblox** (dentro do jogo, com jogadores em cena). São 197 entradas. Os prompts estão em inglês porque os geradores costumam responder melhor.
 
 Para pedir vistas de frente, lado e costas, acrescente no fim do Conceito: `Character turnaround sheet, front, side and back views, neutral pose.`
 
@@ -1527,4 +1527,56 @@ Character animation sheet, stylized blocky Roblox-style mage in a dark blue robe
 ### Tela de jogo
 ```
 Game interface mockup for a fantasy action game, third person view, health and mana bars in the top right corner, five simple plates numbered 1 to 5 at the bottom center with only skill names, no icons, dark ink and gold style, clean and minimal.
+```
+
+# Habilidades de Gelo
+
+### Frio e congelamento
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. Small ice crystals gather around an enemy hit by hit, then a pale block of ice closes over it and cracks open.
+```
+
+### Lasca de Gelo
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. A short sharp ice shard flies fast from the wand tip.
+```
+
+### Estaca de Gelo
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. One long, needle-sharp ice stake pierces three enemies in a line, leaving small crystal bursts at each hit.
+```
+
+### Nevasca Curta
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. A low wide cone of driving snow and tiny crystals blasts from the wand at close range.
+```
+
+### Chão Congelado
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. A circle of the floor turns into smooth polished ice with bright cracks, enemies slip and slow down on it.
+```
+
+### Muralha Glacial
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. A thick wall of crystal blocks rises from the ground, from the ends to the middle, stopping a giant paw strike, shards flying.
+```
+
+### Trilha de Gelo
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. A straight ribbon of ice unrolls forward and two mages glide along it at speed.
+```
+
+### Armadura de Geada
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. Small ice plates float around the mage's body, an attacker's claw freezes on contact.
+```
+
+### Coroa de Inverno
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. Seven ice lances circle the mage like a crown, then line up and fire together at one target.
+```
+
+### Zero Absoluto
+```
+Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. Light is sucked into the mage, a moment of stillness, then a huge ring of ice bursts outward and freezes everyone around.
 ```

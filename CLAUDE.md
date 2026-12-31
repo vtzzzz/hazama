@@ -1,6 +1,6 @@
 # Hazama (Roblox)
 
-RPG de magia em terceira pessoa. Esta versão testa só o combate: magias de Fogo (9 habilidades) e Trovão (7), bonecos de treino e quatro chefes (Koda, Iron, Kira e Tenryū).
+RPG de magia em terceira pessoa. Esta versão testa só o combate: magias de Fogo (9 habilidades), Trovão (7) e Gelo (8), bonecos de treino e quatro chefes (Koda, Iron, Kira e Tenryū).
 
 - `src/shared/Config.luau`: todos os números e `Config.Magias` (o que cada magia oferece no livro). Balancear só aqui.
 - `src/server/Combate.luau`: dano, escudo, queimadura e combo.
@@ -21,10 +21,23 @@ RPG de magia em terceira pessoa. Esta versão testa só o combate: magias de Fog
 - `src/client/Controle.client.luau`: teclas, mira e tela.
 - `src/mundo/*.model.json`: gerados por `cd ferramentas && python3 arenas.py` (usa `caes.py`, `kira.py`, `altar.py`, `tenryu.py`, `detalhe.py` e `modelos.py`). Não editar à mão.
 - `src/client/Varinha.luau`: cada cliente desenha a varinha de todos e a põe na mão a cada quadro, sem solda.
-- `recordacao/`: modelos antigos, guardados só de lembrança. Não usar no jogo.
+- Modelos antigos, vídeos e zips ficam na Release `arquivo-2026-12-31`, fora do Git. O `Hazama.rbxlx` de cada versão também vai numa Release, nunca num commit.
+- `src/server/Gelo.luau` e `src/client/EfeitosGelo.luau`: magia de Gelo. `Combate.esfriar` acumula Frio; cheio, congela. A Muralha e a Armadura de Geada agem dentro de `Combate.ferirJogador`.
 
 Regras: o servidor decide dano, mana e recarga; o cliente pede e desenha. Código em português.
 Montar o lugar: `rojo build -o Hazama.rbxlx`.
+
+## O Despertar
+
+Cada jogador tem uma magia só, sorteada na primeira entrada (`Config.PesoDaMagia`) e guardada em DataStore. Não existe troca dentro do jogo. Se a leitura falhar, o sorteio vale só para a sessão e nada é gravado. No Studio, `Config.MagiaDeTeste` escolhe a magia. O livro mostra as outras só para leitura.
+
+## Chefes
+
+O jogo não ensina a vencer: nada de texto de dica. Ficam o título, as falas e as marcas no chão. Quem está fora da arena não fere o chefe, e a vida dele cresce quando entra mais gente.
+
+## Time de agentes
+
+`.claude/agents`: `servidor`, `visual`, `interface`, `qualidade` e `revisor`. Cada um edita só os seus arquivos. Para trabalho em paralelo, combine antes os números no `Config` e os dados dos eventos `Efeito`. O `revisor` lê tudo antes de ir para a main.
 
 ## Livro de Magias e kit
 
@@ -98,5 +111,7 @@ Próximos passos, nesta ordem:
 3. Modelar em 3D os chefes que faltam: Iwane, Minazoko, Hatagami, Kagetomo, Hoshin, Kurazane e a manifestação de Shinden.
 4. Salvar o kit entre partidas.
 5. Medir o desempenho no celular. Kira tem cerca de 83 mil triângulos e Tenryū, 68 mil.
+
+Magia de Gelo, primeira versão, feita em 31/12 a pedido do Caio: também sem confirmação no Studio. Faltam Lâmina Fria, Silêncio Branco, Casulo e Fortaleza de Gelo, que são de apoio ao grupo.
 
 Proposta feita e ainda sem resposta dele: uma segunda suprema para Fogo e para Trovão.

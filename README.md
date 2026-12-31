@@ -6,7 +6,9 @@ Protótipo em desenvolvimento.
 
 ## Como abrir
 
-Abra o `Hazama.rbxlx` no Roblox Studio e aperte Play.
+Baixe o `Hazama.rbxlx` na [última versão](https://github.com/vtzzzz/hazama/releases/latest), abra no Roblox Studio e aperte Play. Ele não fica mais no Git porque pesa 23 MB e muda a cada versão.
+
+Para testar uma magia certa no Studio, escreva o nome dela em `Config.MagiaDeTeste`.
 
 No Output devem aparecer as mensagens "Malhas 3D de ... prontas" e "Movimento próprio ligado". Se o jogo for publicado, ligue "Allow Mesh / Image APIs" em Experience Settings > Security. Sem isso, os chefes e a varinha voltam para os modelos antigos, feitos de peças.
 
@@ -18,7 +20,6 @@ No Output devem aparecer as mensagens "Malhas 3D de ... prontas" e "Movimento pr
 | 5 | Suprema |
 | Botão esquerdo | Disparo básico |
 | B | Livro de Magias |
-| T | Troca de magia |
 | Q | Esquiva |
 | Shift | Corre |
 | Espaço duas vezes | Pulo duplo |
@@ -26,12 +27,13 @@ No Output devem aparecer as mensagens "Malhas 3D de ... prontas" e "Movimento pr
 
 ## O que já existe
 
-- Magia de Fogo, com 9 habilidades, e de Trovão, com 7
+- Magia de Fogo, com 9 habilidades, de Trovão, com 7, e de Gelo, com 8
+- O Despertar: cada jogador recebe uma magia sorteada, para sempre
 - Quatro chefes: Koda, Iron, Kira e Tenryū
 - Livro de Magias para ler as habilidades e montar o kit
 - Movimento, varinha e efeitos próprios
 
-O kit ainda não fica salvo entre partidas.
+A magia fica salva entre partidas; o kit, ainda não. Para salvar, o jogo precisa estar publicado. No Studio, ligue "Enable Studio Access to API Services" em Experience Settings > Security.
 
 ## Pastas
 
@@ -44,7 +46,7 @@ O kit ainda não fica salvo entre partidas.
 | `ferramentas` | Scripts em Python que geram modelos, arenas e prévias |
 | `texturas` | Texturas opcionais dos efeitos |
 | `docs` | Documento do jogo e prompts visuais |
-| `recordacao` | Versões antigas dos modelos |
+| `.claude/agents` | O time de agentes e o que cabe a cada um |
 
 ## Como gerar o jogo de novo
 
@@ -53,5 +55,9 @@ Com o [Rojo](https://rojo.space) 7.5 instalado:
 ```
 rojo build default.project.json -o Hazama.rbxlx
 ```
+
+Para publicar a versão nova: `gh release create v0.3 Hazama.rbxlx --title "Hazama 0.3"`, trocando o número.
+
+Vídeos e modelos antigos estão no [arquivo de 31/12/2026](https://github.com/vtzzzz/hazama/releases/tag/arquivo-2026-12-31).
 
 As regras para mexer no código estão em `CLAUDE.md`.
