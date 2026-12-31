@@ -13,6 +13,9 @@ local Combate = {}
 -- Pasta das Muralhas Glaciais, criada pelo módulo de Gelo.
 Combate.muralhas = nil :: Folder?
 
+-- Luta em andamento de cada chefe. Quem começa e termina é o Chefe.luau; as regras são da Maestria.
+Combate.lutas = {} :: { [Model]: { feriram: { [Player]: Model }, aoVencer: () -> () } }
+
 type EstadoDoCombo = { ultimaHabilidade: string, expiraEm: number }
 local combos: { [Player]: EstadoDoCombo } = {}
 local queimando: { [Model]: { autor: Player, ate: number } } = {}
@@ -228,11 +231,19 @@ local function aplicar(alvo: Model, humanoide: Humanoid, dano: number, cor: Colo
 		local resto = humanoide.Health - dano
 		humanoide.Health = if resto <= 0 then humanoide.MaxHealth else resto
 	elseif alvo:GetAttribute("Chefe") then
+		local luta = Combate.lutas[alvo]
+		if luta and autor and autor.Character then
+			luta.feriram[autor] = autor.Character
+		end
 		-- O chefe não morre: ao zerar, a luta acaba e ele se rende.
 		humanoide.Health = math.max(1, humanoide.Health - dano)
 		if humanoide.Health <= 1 then
 			alvo:SetAttribute("Vulneravel", false)
 			alvo:SetAttribute("Vencido", true)
+			if luta then
+				Combate.lutas[alvo] = nil
+				luta.aoVencer()
+			end
 		end
 	else
 		humanoide:TakeDamage(dano)

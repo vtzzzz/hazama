@@ -337,6 +337,16 @@ module.exports=[
 ]}],
 ["note","A luta contra Tenryū que está no protótipo é uma versão de teste, com duas fases. A terceira, em que ele apaga a magia de todos, continua planejada e depende de haver mais de um jogador para reacendê-la."],
 
+["h2","A Maestria"],
+["p","Recompensa por vencer os chefes de novo e melhor, sem dar poder nem habilidade. Cada chefe tem quatro conquistas, e cada uma dá um título para usar em cima da cabeça. Reunir as quatro dá um quinto título."],
+["table",{cols:[2600,6426],head:["Conquista","Como se ganha"],rows:[
+ ["Vencer","Ferir o chefe e vencer. Quem caiu lutando também ganha; quem largou a arena, não."],
+ ["Sem cair","Estar na luta do começo ao fim, sem morrer."],
+ ["Sozinho","Ninguém mais entrar na arena durante a luta."],
+ ["Rápido","Vencer dentro do tempo de cada chefe (teste): Koda 90 s, Kira 100 s, Iron 150 s e Tenryū 210 s."],
+ ["Completa","Reunir as quatro, mesmo em lutas diferentes."]]}],
+["p","No Livro de Magias, o que falta aparece como \"???\". O jogador descobre sozinho."],
+
 ["h1","O bestiário"],
 ["p","O livro de criaturas do jogador reúne 75 entradas: 11 bosses, contando os dois confrontos alternativos do Ato IV; 4 Pilares, porque os outros dois, Hoshin e Kurazane, já estão entre os bosses; 6 chefes de masmorra; 48 bichos, 8 por região; e 6 povos. Bichos e bosses entram quando são vencidos. Pilares e povos entram quando o jogador os conhece. Nenhum deles vira pet nem acompanha o jogador."],
 ["p","Nem todo bicho ataca. Os pacíficos deixam o mundo vivo, e alguns só dão o seu material a quem os trata bem."],
@@ -412,6 +422,7 @@ module.exports=[
  "Livro de Magias (B): explica as habilidades e monta o kit. As outras magias aparecem nele só para leitura. O kit ainda não fica salvo entre partidas.",
  "Magia de Trovão completa, com as 7 habilidades da segunda lista e a passiva da Descarga.",
  "Magia de Gelo, primeira versão, com 8 habilidades e a passiva do Frio: Estaca de Gelo, Nevasca Curta, Chão Congelado, Muralha Glacial, Trilha de Gelo, Armadura de Geada, Coroa de Inverno e Zero Absoluto. Faltam Lâmina Fria, Silêncio Branco, Casulo e Fortaleza de Gelo.",
+ "Maestria: cinco títulos por chefe, guardados entre partidas. O jogador escolhe no Livro de Magias qual usar.",
  "O Despertar: na primeira entrada, o jogo sorteia entre Fogo, Trovão e Gelo e guarda o resultado.",
  "Efeitos com formas 3D próprias, criadas pelo próprio jogo ao abrir: labaredas, redemoinho, asas, elos, lanças e nuvem. Não dependem mais de importar imagem. Os rastros pretos saíram.",
  "Habilidades sem som, como você pediu. Um ajuste no arquivo de números liga de novo.",

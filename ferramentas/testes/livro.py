@@ -22,12 +22,12 @@ local function novo(c):any local o:any={_c=c,_f={},_p={}}
   if k=="Destroy" then return function(s) local p=rawget(s,"_pai"); if p then local i=table.find(rawget(p,"_f"),s); if i then table.remove(rawget(p,"_f"),i) end end end end
   return nil end,__newindex=function(t,k,v) if k=="Parent" then rawset(t,"_pai",v); table.insert(rawget(v,"_f"),t) else rawget(t,"_p")[k]=v end end}) end
 local Instance:any={new=novo}
-local jog:any={GetAttributeChangedSignal=function() return ev end,GetAttribute=function(s,k) if k=="Magia" then return "'''+kitmagia+'''" end return nil end}
+local jog:any={GetAttributeChangedSignal=function() return ev end,GetAttribute=function(s,k) if k=="Magia" then return "'''+kitmagia+'''" elseif k=="Maestria" then return "Koda.Vitoria,Koda.SemCair,Koda.Sozinho,Koda.Rapida,Koda.Completa,Kira.Vitoria,Kira.SemCair,Iron.Vitoria,Iron.Rapida,Tenryu.Sozinho" elseif k=="Titulo" then return "Kira.SemCair" end return nil end}
 local workspace:any={CurrentCamera={ViewportSize={X=1180,Y=700},GetPropertyChangedSignal=function() return ev end}}
 local Config:any=(function() '''+s('shared/Config.luau')+''' end)()
 local Textos:any=(function() local script:any={Parent={Config=1}}; local require:any=function() return Config end '''+s('shared/TextosDoLivro.luau')+''' end)()
 local pedidos={}
-local W:any={}; W.WaitForChild=function(s,n) if n=="MontarKit" then return {FireServer=function(_,m,k) print("PEDIDO "..m.." "..table.concat(k,",").." "..tostring(Config.kitValido(m,k))) end} elseif n=="Config" or n=="TextosDoLivro" then return n end return W end
+local W:any={}; W.WaitForChild=function(s,n) if n=="UsarTitulo" then return {FireServer=function(_,id) print("TITULO "..id) end} elseif n=="MontarKit" then return {FireServer=function(_,m,k) print("PEDIDO "..m.." "..table.concat(k,",").." "..tostring(Config.kitValido(m,k))) end} elseif n=="Config" or n=="TextosDoLivro" then return n end return W end
 local game:any={GetService=function(_,n) if n=="Players" then return {LocalPlayer=jog} elseif n=="TweenService" then return {Create=function(_,o,_,f) return {Play=function() for k,v in f do o[k]=v end end} end} end return W end}
 local require:any=function(n) return if n=="Config" then Config else Textos end
 local L:any=(function() '''+liv.replace('return Livro\n','Livro.t=function(m,h) magiaAberta=m; escolhida=h; desenhar() end; return Livro\n')+''' end)()
@@ -38,6 +38,7 @@ local dados=Config.Magias["'''+magia+'''"]
 if dados then for _,h in {dados.basico,unpack(dados.habilidades)} do
  local i=1 while true do L.t("'''+magia+'''",h) local b=botoes(tela,{})[i] if not b then break end b() i+=1 end
 end end
+if "'''+magia+'''"=="Maestria" then local i=1 while true do L.t("Maestria",nil) local b=botoes(tela,{})[i] if not b then break end b() i+=1 end end
 if not L.aberto() then L.alternar() end
 L.t("'''+magia+'''",'''+(f'"{hab}"' if hab else 'nil')+''')
 local function esc(x) return '"'..string.gsub(string.gsub(x,"\\\\","\\\\\\\\"),'"','\\\\"')..'"' end
@@ -48,6 +49,8 @@ print("ARVORE"..arv(tela))
     o=subprocess.run([RAIZ+'/ferramentas/bin/luau',TMP+'/l.luau'],capture_output=True,text=True);out=o.stdout
     if 'ARVORE' not in out: print(out[-1500:],o.stderr[-1500:]);sys.exit()
     a,b=out.split('ARVORE');pedidos=[l for l in a.splitlines() if l.startswith('PEDIDO')]
+    # Na Maestria, so sai pedido de titulo que o jogador tem (o que esta em uso manda "", para tirar).
+    titulos=[l[7:] for l in a.splitlines() if l.startswith('TITULO ')];assert len(titulos)==(10 if magia=='Maestria' else 0) and titulos.count('')==(magia=='Maestria'),titulos
     # So a pagina da propria magia manda pedido, e todo pedido e um kit valido dela.
     assert bool(pedidos)==(magia==kitmagia) and all(l.startswith('PEDIDO '+magia+' ') and l.endswith(' true') for l in pedidos),(magia,kitmagia,pedidos)
     print(magia,'vista por',kitmagia,'-',len(pedidos),'pedidos');return json.loads(b.strip())
@@ -85,6 +88,6 @@ def desenha(d,im,n,x,y,w,h,tr):
             lw=d.textlength(l,font=ft);d.text((X+(W-lw)/2 if cen else X+W-lw if p.get('TextXAlignment')=='Right' else X+ox,yy),l,font=ft,fill=cor);yy+=lh
     for c in sorted(n['f'],key=lambda c:c['p'].get('ZIndex',1)): desenha(d,im,c,X,Y,W,H,0)
 ims=[]
-for m,h,dono in(('Fogo','BolaDeFogo','Fogo'),('Gelo','MuralhaGlacial','Gelo'),('Trovao','InversaoDePolaridade','Fogo'),('Vento',None,'Fogo')):
+for m,h,dono in(('Fogo','BolaDeFogo','Fogo'),('Gelo','MuralhaGlacial','Gelo'),('Trovao','InversaoDePolaridade','Fogo'),('Vento',None,'Fogo'),('Maestria',None,'Fogo')):
     im=Image.new('RGB',(1180,700));desenha(ImageDraw.Draw(im),im,rodar(m,h,dono),0,0,1180,700,0);ims.append(im)
 o=Image.new('RGB',(1180,700*len(ims)));[o.paste(i,(0,700*k)) for k,i in enumerate(ims)];o.save(RAIZ+'/Livro de Magias previa.png');print('CORTADOS',avisos)

@@ -1,5 +1,5 @@
 --!strict
--- Livro de Magias: explica cada habilidade e monta o kit da magia do jogador. Sem imagens: quem conduz
+-- Livro de Magias: explica cada habilidade, monta o kit da magia do jogador e guarda os títulos da Maestria. Sem imagens: quem conduz
 -- a leitura é o tamanho do texto e a cor de cada magia.
 -- Três colunas: as magias, a lista de habilidades e a ficha da escolhida.
 
@@ -11,6 +11,7 @@ local Hazama = ReplicatedStorage:WaitForChild("Hazama")
 local Config = require(Hazama:WaitForChild("Config"))
 local Textos = require(Hazama:WaitForChild("TextosDoLivro"))
 local MontarKit = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("MontarKit") :: RemoteEvent
+local UsarTitulo = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("UsarTitulo") :: RemoteEvent
 local jogador = Players.LocalPlayer
 
 local Livro = {}
@@ -39,7 +40,7 @@ local fundo: Frame
 local capa: Frame
 local pagina: Frame
 local avisar: (string, number?) -> () = function() end
-local magiaAberta = "Fogo" -- id de Config.Magias ou nome de uma magia futura
+local magiaAberta = "Fogo" -- id de Config.Magias, nome de uma magia futura ou "Maestria"
 local escolhida: string? = nil
 
 ------------------------------------------------------------ peças
@@ -158,16 +159,16 @@ local function colunaDasMagias()
 	local function linha(id: string, nome: string, pronta: boolean)
 		local marcada = magiaAberta == id
 		local cor = CORES[id] or OURO
-		local b = botao(pagina, 16, y, 172, 40, if marcada then NOITE3 else NOITE, function()
+		local b = botao(pagina, 16, y, 172, 36, if marcada then NOITE3 else NOITE, function()
 			magiaAberta = id
 			escolhida = nil
 			desenhar()
 		end)
 		canto(b, 6)
-		local faixa = quadro(b, 0, 8, 4, 24, cor)
+		local faixa = quadro(b, 0, 6, 4, 24, cor)
 		faixa.BackgroundTransparency = if marcada then 0 elseif pronta then 0.3 else 0.75
-		meio(escrever(b, nome, 16, 0, 150, 40, if marcada then 18 else 16, if marcada then OSSO elseif pronta then OSSO2:Lerp(OSSO, 0.5) else OSSO2:Lerp(NOITE, 0.35), if marcada then FORTE else CORPO))
-		y += 44
+		meio(escrever(b, nome, 16, 0, 150, 36, if marcada then 18 else 16, if marcada then OSSO elseif pronta then OSSO2:Lerp(OSSO, 0.5) else OSSO2:Lerp(NOITE, 0.35), if marcada then FORTE else CORPO))
+		y += 40
 	end
 	for _, id in Config.OrdemDasMagias do
 		linha(id, Textos.Paginas[id].nome, true)
@@ -177,6 +178,8 @@ local function colunaDasMagias()
 	for _, f in Textos.Futuras do
 		linha(f.nome, f.nome, false)
 	end
+	y += 6
+	linha("Maestria", "Maestria", true)
 	quadro(pagina, 196, 24, 1, ALTURA - 48, NOITE3)
 end
 
@@ -289,10 +292,49 @@ local function paginaFutura(f: Textos.Futura)
 	end
 end
 
+-- Um quadro por chefe. Conquista que falta não diz o nome nem como se ganha.
+local function paginaDaMaestria()
+	local minhas = string.split((jogador:GetAttribute("Maestria") :: string?) or "", ",")
+	local usando = (jogador:GetAttribute("Titulo") :: string?) or ""
+	local qtd, total = 0, 0
+	local conquistas = table.clone(Config.Maestria.conquistas)
+	table.insert(conquistas, "Completa")
+	for i, chefe in Config.Maestria.chefes do
+		local q = quadro(pagina, X_LISTA + (i - 1) % 2 * 446, 122 + (i - 1) // 2 * 250, 436, 242, NOITE2)
+		canto(q, 6)
+		escrever(q, string.split((Config :: any)[chefe].titulo, ",")[1], 18, 8, 400, 32, 28, OSSO, TITULO)
+		for j, qual in conquistas do
+			local id = chefe .. "." .. qual
+			local tem, usa = table.find(minhas, id) ~= nil, usando == id
+			total += 1
+			qtd += if tem then 1 else 0
+			local b = botao(q, 12, 46 + (j - 1) * 38, 412, 34, if usa then NOITE3 else NOITE, function()
+				if tem then
+					UsarTitulo:FireServer(if usa then "" else id)
+				else
+					avisar("Este título ainda não foi descoberto", 2)
+				end
+			end)
+			canto(b, 5)
+			if usa then
+				contorno(b, OURO, 1.5)
+			end
+			meio(escrever(b, if tem then Textos.titulo(id) or qual else "???", 12, 0, 180, 34, 15, if tem then (if qual == "Completa" then OURO else OSSO) else OSSO2:Lerp(NOITE, 0.35), if tem then FORTE else CORPO))
+			if tem then
+				aDireita(escrever(b, Textos.Conquistas[qual], 186, 0, 216, 34, 12, OSSO2))
+			end
+		end
+	end
+	escrever(pagina, "Maestria", X_LISTA, 14, 500, 60, 56, OURO, TITULO)
+	escrever(pagina, qtd .. " de " .. total .. " títulos. Clique num título seu para usá-lo ou tirá-lo.", X_LISTA, 82, 880, 20, 14, OSSO2)
+end
+
 function desenhar()
 	pagina:ClearAllChildren()
 	colunaDasMagias()
-	if Config.Magias[magiaAberta] then
+	if magiaAberta == "Maestria" then
+		paginaDaMaestria()
+	elseif Config.Magias[magiaAberta] then
 		paginaPronta(magiaAberta)
 	else
 		for _, f in Textos.Futuras do
@@ -356,7 +398,7 @@ function Livro.iniciar(tela: ScreenGui, aviso: (string, number?) -> ())
 	fechar.TextSize = 15
 	fechar.TextColor3 = OSSO
 
-	for _, nome in { "Kit", "Magia" } do
+	for _, nome in { "Kit", "Magia", "Maestria", "Titulo" } do
 		jogador:GetAttributeChangedSignal(nome):Connect(function()
 			if fundo.Visible then
 				desenhar()

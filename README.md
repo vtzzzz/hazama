@@ -33,6 +33,7 @@ Gere com `rojo build regioes.project.json -o "Hazama regioes.rbxlx"`, abra no St
 
 - Magia de Fogo, com 9 habilidades, de Trovão, com 7, e de Gelo, com 8
 - O Despertar: cada jogador recebe uma magia sorteada, para sempre
+- Maestria: cinco títulos por chefe, guardados entre partidas e escolhidos no Livro de Magias
 - Quatro chefes: Koda, Iron, Kira e Tenryū
 - Livro de Magias para ler as habilidades e montar o kit
 - Movimento, varinha e efeitos próprios

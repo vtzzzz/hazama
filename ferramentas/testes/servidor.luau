@@ -27,7 +27,7 @@ do
 	local criar=Instance.new
 	Instance={new=function(c,pai) local o=criar(c) if c=="ProximityPrompt" then o._p.Triggered=sinal() elseif c=="Humanoid" then o._p.MaxHealth=100 o._p.Health=100 o._p.Died=sinal() end if pai then o.Parent=pai end return o end}
 	-- eventos remotos
-	for _,n in {"Aviso","NumeroDeDano","Recarga","MontarKit","Conjurar","Esquivar","Efeito"} do
+	for _,n in {"Aviso","NumeroDeDano","Recarga","MontarKit","UsarTitulo","Conjurar","Esquivar","Efeito"} do
 		local r=met.FindFirstChild(Rem,n) or pasta(n,Rem)
 		r._p.OnServerEvent=sinal()
 		r._p.FireAllClients=function(_,a,b) if n=="Aviso" then table.insert(avisos,{para="todos",texto=a}) elseif n=="Efeito" then table.insert(eventos,{n=a,d=b,t=agora}) end end

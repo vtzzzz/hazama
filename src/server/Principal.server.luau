@@ -14,6 +14,7 @@ local Gelo = require(script.Parent.Gelo)
 local Iron = require(script.Parent.Iron)
 local Kira = require(script.Parent.Kira)
 local Koda = require(script.Parent.Koda)
+local Maestria = require(script.Parent.Maestria)
 local Tenryu = require(script.Parent.Tenryu)
 local Trovao = require(script.Parent.Trovao)
 
@@ -49,10 +50,13 @@ local function aoEntrar(jogador: Player)
 	jogador.CharacterAdded:Connect(function(personagem)
 		jogador:SetAttribute("Mana", Config.ManaMaxima)
 		aoNascer(personagem)
+		personagem:WaitForChild("Head", 10)
+		Maestria.vestir(jogador)
 	end)
 	if jogador.Character then
 		task.spawn(aoNascer, jogador.Character)
 	end
+	task.spawn(Maestria.carregar, jogador)
 	-- Demora. Até chegar, Conjurar e MontarKit recusam; se ele sair antes, nada fica guardado aqui.
 	local magia = Despertar.carregar(jogador)
 	jogador:SetAttribute("Kit", table.concat(Config.Magias[magia].inicial, ","))
@@ -149,6 +153,8 @@ Remotes.MontarKit.OnServerEvent:Connect(function(jogador: Player, magia: unknown
 	end
 end)
 
+Remotes.UsarTitulo.OnServerEvent:Connect(Maestria.usarTitulo)
+
 -- A esquiva protege por um instante. O servidor confere a recarga.
 Remotes.Esquivar.OnServerEvent:Connect(function(jogador: Player, giro: unknown)
 	local personagem = jogador.Character
@@ -180,7 +186,9 @@ Players.PlayerRemoving:Connect(function(jogador)
 	recargas[jogador] = nil
 	esquivas[jogador] = nil
 	Combate.esquecer(jogador)
+	Maestria.esquecer(jogador)
 end)
+game:BindToClose(Maestria.fechar)
 for _, jogador in Players:GetPlayers() do
 	task.spawn(aoEntrar, jogador)
 end

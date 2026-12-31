@@ -35,6 +35,10 @@ Cada jogador tem uma magia só, sorteada na primeira entrada (`Config.PesoDaMagi
 
 O jogo não ensina a vencer: nada de texto de dica. Ficam o título, as falas e as marcas no chão. Quem está fora da arena não fere o chefe, e a vida dele cresce quando entra mais gente.
 
+## Maestria
+
+Quatro conquistas por chefe (vencer, sem cair, sozinho, rápido) e uma quinta por reunir as quatro. Cada uma dá um título, que aparece em cima da cabeça. Regras em `src/server/Maestria.luau`, números em `Config.Maestria`, nomes em `Textos.Titulos`. O livro mostra "???" no que falta: não dizer como se ganha. O prêmio é só visual, nunca poder nem habilidade. `Registro.luau` é quem fala com o DataStore; a gravação soma com o que já existe.
+
 ## Time de agentes
 
 `.claude/agents`: `servidor`, `visual`, `interface`, `qualidade` e `revisor`. Cada um edita só os seus arquivos. Para trabalho em paralelo, combine antes os números no `Config` e os dados dos eventos `Efeito`. O `revisor` lê tudo antes de ir para a main.
@@ -82,10 +86,10 @@ Com o servidor MCP do Roblox Studio ligado, confira cada mudança no jogo, nunca
 
 ## Trabalho em dupla
 
-O Vitor mexe no projeto junto com o Caio. Regras do Vitor, de 31/12/2026:
+O Vitor mexe no projeto junto com o Caio. Regras do Vitor, de 31/12/2026, com a aprovação do Caio incluída a pedido dele no mesmo dia:
 
 1. Nunca enviar commit direto para a `main`. Toda mudança vai num ramo próprio e vira um PR.
-2. Só juntar o PR depois que o Vitor responder que aprova.
+2. Só juntar o PR depois que o Vitor ou o Caio responder que aprova. Basta um dos dois.
 3. Antes de começar e de novo antes de abrir o PR: `git fetch` e ler os commits e PRs novos. Se houver, verificar se dão conflito com o que foi feito (`git merge-tree --write-tree origin/main <ramo>`) e avisar.
 
 Nunca forçar o envio. Os `.rbxlx` ficam fora do Git: gerar com o rojo.

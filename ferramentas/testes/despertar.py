@@ -1,7 +1,7 @@
 import os,sys;RAIZ=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 L=lambda p:open(RAIZ+'/'+p,encoding='utf-8').read()
 mod=lambda n,p:f'MOD["{n}"]=function() local script={{Parent=Srv}} '+L('src/'+p+'.luau').replace('--!strict','').replace('export type','type')+'\nend\n'
-srv=''.join(f'pasta("{n}",Srv) '+mod(n,'server/'+n) for n in('Combate','Despertar','Fogo','Trovao','Gelo'))+''.join(f'pasta("{n}",Srv) MOD["{n}"]=function() return {{iniciar=function() end,montar=function() end}} end\n' for n in('CampoDeTreino','Koda','Iron','Kira','Tenryu'))
+srv=''.join(f'pasta("{n}",Srv) '+mod(n,'server/'+n) for n in('Registro','Maestria','Combate','Despertar','Fogo','Trovao','Gelo'))+''.join(f'pasta("{n}",Srv) MOD["{n}"]=function() return {{iniciar=function() end,montar=function() end}} end\n' for n in('CampoDeTreino','Koda','Iron','Kira','Tenryu'))
 open(sys.argv[1],'w',encoding='utf-8').write('local MOSTRA=print\n'+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+'''
 -- DataStore de mentira: "falha" derruba o pedido antes da leitura, "demora" segura a resposta.
 local guardado,gravou,falha,demora,meio={}, 0, false, 0, nil
@@ -10,10 +10,11 @@ local loja={GetAsync=function(_,k) if demora>0 then task.wait(demora) end if fal
 function loja.UpdateAsync(_,k,f) if demora>0 then task.wait(demora) end if falha then error("502: fora do ar") end
  local novo=f(guardado[k]) if meio then guardado[k]=meio meio=nil novo=f(guardado[k]) end -- outro servidor gravou no meio: o Roblox chama de novo
  if novo~=nil then gravou+=1 guardado[k]=novo end return novo end
-local servicos=game._p.GetService game._p.GetService=function(s,n) if n=="DataStoreService" then return {GetDataStore=function() return loja end} end return servicos(s,n) end
+local servicos=game._p.GetService game._p.GetService=function(s,n) if n=="DataStoreService" then return {GetDataStore=function(_,qual) return if qual=="Despertar" then loja else {UpdateAsync=function(_,_,f) return f(nil) end} end} end return servicos(s,n) end
+local aoFechar game._p.BindToClose=function(_,f) aoFechar=f end
 local estudio=false RunService.IsStudio=function() return estudio end
 local warn=function() end
-'''+mod('Config','shared/Config')+srv+mod('Principal','server/Principal.server')+'''
+'''+mod('Config','shared/Config')+mod('TextosDoLivro','shared/TextosDoLivro').replace('Parent=Srv','Parent=Hz')+srv+mod('Principal','server/Principal.server')+'''
 local Config=require(Hz.Config) local Despertar=require(Srv.Despertar)
 -- Sorteio: cada fronteira cai na fatia certa.
 local total=0 for _,m in Config.OrdemDasMagias do total+=Config.PesoDaMagia[m] or 0 end for m in Config.PesoDaMagia do assert(Config.Magias[m] and table.find(Config.OrdemDasMagias,m),m) end
