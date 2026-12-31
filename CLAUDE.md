@@ -82,7 +82,13 @@ Com o servidor MCP do Roblox Studio ligado, confira cada mudança no jogo, nunca
 
 ## Trabalho em dupla
 
-O Vitor mexe no projeto junto com um amigo. Antes de qualquer mudança: `git pull` e ler os commits novos. Mudanças pequenas, commit e envio logo em seguida. Nunca forçar o envio. Os `.rbxlx` ficam fora do Git: gerar com o rojo.
+O Vitor mexe no projeto junto com o Caio. Regras do Vitor, de 31/12/2026:
+
+1. Nunca enviar commit direto para a `main`. Toda mudança vai num ramo próprio e vira um PR.
+2. Só juntar o PR depois que o Vitor responder que aprova.
+3. Antes de começar e de novo antes de abrir o PR: `git fetch` e ler os commits e PRs novos. Se houver, verificar se dão conflito com o que foi feito (`git merge-tree --write-tree origin/main <ramo>`) e avisar.
+
+Nunca forçar o envio. Os `.rbxlx` ficam fora do Git: gerar com o rojo.
 
 ## Primeira vez neste projeto
 
