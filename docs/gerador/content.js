@@ -126,6 +126,15 @@ module.exports=[
  ["Kurai","Reino da Escuridão e dos clãs Oni","Kurazane, que abandonou o Trono","Kagetomo, a Fortaleza, o caminho de Kurai"],
  ["Hikari","Reino da Luz, observatórios e arquivos","Hoshin","Prova do Primeiro Brilho, o caminho de Hikari"]
 ]}],
+["p","As seis ficam em volta do Santuário da Origem, onde Tenryū espera, e se ligam a ele por pontes suspensas sobre um mar de névoa. As provas de Koda, Kira e Iron acontecem em três ilhas ao lado de Aokiri. Essa disposição é uma proposta: a história não dizia onde cada região fica."],
+["table",{cols:[1500,7526],head:["Região","Lugares que já dá para visitar"],rows:[
+ ["Aokiri","Casa da Convergência, Campo de Treino, Bosque do Sopro, Feira das Varinhas, Oficina da Mestra Sayo, Mosteiro Submerso"],
+ ["Shizume","Clareira de Iwane, Templo Engolido, Copa do Povo, Lago de Renju, Cura dos Nemori"],
+ ["Mizukage","Aldeia da Maré, Portal do Mar, Registros de Minazoko, Âncora de Kaishin, Frota Afundada, Estaleiro"],
+ ["Raikō","Santuário de Hatagami, Montanha Rachada, Minas Eletrificadas, A Primeira Varinha, Forjas dos Talha-Raios"],
+ ["Kurai","Fortaleza dos Clãs, Clãs Livres, Aldeia Queimada, Câmara da Essência, Trono Vazio, Casa dos Kagemori, Catacumbas"],
+ ["Hikari","Grande Observatório, Prova do Primeiro Brilho, Arquivo Selado, Santuário do Primeiro Brilho, Praça do Astrolábio"]
+]}],
 ["p","Luz e Escuridão não são bem e mal. Hikari preserva e pode sufocar. Kurai transforma e pode destruir."],
 ["h2","As três raças"],
 ["p","Humanos, Elfos e Onis continuam jogáveis, e qualquer raça pode despertar qualquer magia. Os Humanos se adaptam, os Elfos percebem melhor o mundo e os Onis resistem mais. Os valores continuam em aberto."],
@@ -438,7 +447,8 @@ module.exports=[
  "Tenryū com escamas de carvão, bordas carmesim e detalhes dourados. Os modelos antigos estão guardados de recordação.",
  "Centelha, um disparo simples no botão esquerdo do mouse, sem gasto de mana. É proposta e não ocupa espaço no kit.",
  "Mira no centro da tela, com câmera por cima do ombro, ajuda leve de mira e prévia da área no chão.",
- "As seis regiões em uma primeira versão visual, num lugar separado do Studio, para andar e ver. Ainda sem luta, bichos nem missões.",
+ "O mundo inteiro num lugar só: as seis regiões, o Santuário da Origem e as ilhas das provas de Koda, Kira e Iron, ligadas por pontes suspensas. Cada região ganhou os lugares que a história cita. Ainda sem bichos, missões nem os outros chefes.",
+ "O mapa, no canto superior esquerdo, com o jogador, os amigos e os chefes. A tecla M abre o mapa grande, que mostra o nome dos lugares ao passar o mouse e leva a cada região fora de combate.",
  "Vida e mana no canto superior direito e o kit nas teclas de 1 a 5, com a explicação só ao passar o mouse.",
  "Interações entre habilidades: as Correntes detonam a queimadura, o Sol fere mais quem está queimando e tiros que atravessam o Muro ganham força.",
  "Bonecos de treino, combo, escudo, queimadura e mana.",

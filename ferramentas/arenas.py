@@ -101,3 +101,5 @@ if __name__=="__main__":
     json.dump({"ClassName":"Model","Children":[{"Name":g,"ClassName":"Model","Children":f} for g,f in gs.items()]},open("../src/mundo/Tenryu.model.json","w"),ensure_ascii=False)
     json.dump({"ClassName":"Model","Children":[item(p,{**inv,"Massless":True}) for p in M.W]},open("../src/mundo/Varinha.model.json","w"),ensure_ascii=False)
     print("koda",len(k),"kira",len(r),"reflexo",len(leve(r)),"iron",len(i),"tenryu",len(t),"santuario",na)
+    # Do desenho para o lugar de cada um no mundo.
+    import mover;mover.tudo('../src/mundo')

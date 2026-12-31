@@ -95,6 +95,6 @@ do
 	-- Aproximado: compara a caixa com pontos espalhados por dentro da peça.
 	workspace._p.GetPartBoundsInBox=function(_,c,t,q) local l={} for _,x in valem(q) do local bateu=false for i=-2,2 do for j=-2,2 do for k=-2,2 do bateu=bateu or longe(x.CFrame*V(x.Size.X*i/4,x.Size.Y*j/4,x.Size.Z*k/4),c,t/2)==0 end end end if bateu then table.insert(l,x) end end return l end
 	-- chão liso, com a face de cima em y = 0
-	local chao=parede(V(0,-1,0),V(900,2,900)) chao.Name="Chao"
-	for _,n in {"Arena","Fortaleza","Santuario","Altar"} do local a=pasta(n,workspace) pasta("Piso",a) end
+	local chao=parede(V(0,-1,0),V(900,2,900)) chao.Name="Piso"
+	for _,n in {"Arena","Fortaleza","Santuario","Altar"} do local a=pasta(n,workspace) if n=="Arena" then chao.Parent=a else pasta("Piso",a) end end
 end

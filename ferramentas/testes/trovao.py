@@ -35,9 +35,9 @@ function Combate.ferir(_,m,d) m.hp-=d return true end
 function Combate.dono(i) return i end
 Combate.contarAcerto=function(_,n) eventos["combo"..n]=(eventos["combo"..n] or 0)+1 end
 local FogoM:any={chaoEm=function(p) return p end,semJogadores=function() end}
-local game:any={GetService=function(_,n) if n=="Players" then return {PlayerRemoving={Connect=function() end}} end return {Hazama={Config="c"},Remotes={Efeito={FireAllClients=function(_,n) eventos[n]=(eventos[n] or 0)+1 end}}} end}
+local game:any={GetService=function(_,n) if n=="Players" then return {PlayerRemoving={Connect=function() end}} end return {Hazama={Config="c",Chao="ch"},Remotes={Efeito={FireAllClients=function(_,n) eventos[n]=(eventos[n] or 0)+1 end}}} end}
 local script:any={Parent={Combate="co",Fogo="fo"}}
-local require:any=function(q) return if q=="c" then Config elseif q=="co" then Combate else FogoM end
+local require:any=function(q) return if q=="ch" then {em=function() return nil end} elseif q=="c" then Config elseif q=="co" then Combate else FogoM end
 local T:any=(function() '''+s('server/Trovao.luau')+''' end)()
 local function ok(n,a,b) assert(math.abs(a-b)<1e-6,n.." esperado "..b.." veio "..a) print("ok",n) end
 local pers:any={a={},GetAttribute=function(s,k) return s.a[k] end,SetAttribute=function(s,k,v) s.a[k]=v end}
@@ -88,7 +88,7 @@ zera() a.onde=V(0,0,-30) local m2={a} for i=1,4 do local b2=bicho(i*20,-30) tabl
 for m,k in Config.Magias do for _,id in k.habilidades do assert(Config.Habilidades[id],id); assert(Config.Habilidades[id].papel,id) end assert(Config.kitValido(m,k.inicial),m) end
 assert(not Config.kitValido("Fogo",{"BolaDeFogo","BolaDeFogo","RugidoDoLeao","EscudoDaFenix","SolCaido"})); assert(not Config.kitValido("Fogo",{"BolaDeFogo","RugidoDoLeao","EscudoDaFenix","SolCaido","Encarnacao"})) assert(Config.kitValido("Fogo",{"Encarnacao","RugidoDoLeao","EscudoDaFenix","BolaDeFogo","SolCaido"})); assert(not Config.kitValido("Fogo",{"BolaDeFogo","ArcoEletrico","RugidoDoLeao","EscudoDaFenix","SolCaido"})) print("ok kits")
 end)()
-'''+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+mod('Config','shared/Config')+srv+'''
+'''+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+mod('Config','shared/Config')+mod('Chao','shared/Chao')+srv+'''
 -- Sobrecarga com o tempo correndo de verdade: várias habilidades ligadas ao mesmo tempo.
 local Config=require(Hz.Config) local C=Config.Trovao local Combate=require(Srv.Combate) local T=require(Srv.Trovao) local U=T.usar
 local j,p,vida,raiz=novoJogador("Mago",V(0,3,0)) vida.MaxHealth=1e4 vida.Health=1e4

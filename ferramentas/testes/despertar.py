@@ -14,7 +14,7 @@ local servicos=game._p.GetService game._p.GetService=function(s,n) if n=="DataSt
 local aoFechar game._p.BindToClose=function(_,f) aoFechar=f end
 local estudio=false RunService.IsStudio=function() return estudio end
 local warn=function() end
-'''+mod('Config','shared/Config')+mod('TextosDoLivro','shared/TextosDoLivro').replace('Parent=Srv','Parent=Hz')+srv+mod('Principal','server/Principal.server')+'''
+'''+mod('Config','shared/Config')+mod('TextosDoLivro','shared/TextosDoLivro').replace('Parent=Srv','Parent=Hz')+mod('Chao','shared/Chao')+srv+mod('Principal','server/Principal.server')+'''
 local Config=require(Hz.Config) local Despertar=require(Srv.Despertar)
 -- Sorteio: cada fronteira cai na fatia certa.
 local total=0 for _,m in Config.OrdemDasMagias do total+=Config.PesoDaMagia[m] or 0 end for m in Config.PesoDaMagia do assert(Config.Magias[m] and table.find(Config.OrdemDasMagias,m),m) end

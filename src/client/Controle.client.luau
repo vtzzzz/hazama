@@ -10,10 +10,12 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Hazama"):WaitForChild("Config"))
+local Chao = require(ReplicatedStorage:WaitForChild("Hazama"):WaitForChild("Chao"))
 local Efeitos = require(script.Parent:WaitForChild("Efeitos"))
 local Varinha = require(script.Parent:WaitForChild("Varinha"))
 local Movimento = require(script.Parent:WaitForChild("Movimento"))
 local Livro = require(script.Parent:WaitForChild("Livro"))
+local Mapa = require(script.Parent:WaitForChild("Mapa"))
 local Textos = require(ReplicatedStorage:WaitForChild("Hazama"):WaitForChild("TextosDoLivro"))
 local EfeitosFogo = require(script.Parent:WaitForChild("EfeitosFogo"))
 local Poses = require(script.Parent:WaitForChild("Poses"))
@@ -168,20 +170,7 @@ local function mirar(id: string): Vector3
 			if rumo.Magnitude > limite then
 				rumo = rumo.Unit * limite
 			end
-			local acima = raiz.Position + rumo + Vector3.new(0, 14, 0)
-			local filtro = RaycastParams.new()
-			filtro.FilterType = Enum.RaycastFilterType.Include
-			local base: { Instance } = { workspace:FindFirstChild("Chao") :: Instance }
-			for _, nome in { "Arena", "Fortaleza", "Santuario", "Altar" } do
-				local lugar = workspace:FindFirstChild(nome)
-				local piso = lugar and lugar:FindFirstChild("Piso")
-				if piso then
-					table.insert(base, piso)
-				end
-			end
-			filtro.FilterDescendantsInstances = base
-			local chao = workspace:Raycast(acima, Vector3.new(0, -80, 0), filtro)
-			return if chao then chao.Position else raiz.Position + rumo
+			return Chao.em(raiz.Position + rumo, 14) or raiz.Position + rumo
 		end
 	end
 	return ponto
@@ -273,7 +262,7 @@ end
 
 local function apertar(i: number)
 	local id = kit()[i]
-	if Livro.aberto() or not id or not vivo() or puxandoSol() then
+	if Livro.aberto() or Mapa.aberto() or not id or not vivo() or puxandoSol() then
 		return
 	end
 	if not pronta(id) then
@@ -553,6 +542,7 @@ abrirLivro.Text = "B   Livro de Magias"
 abrirLivro.Parent = painel
 arredondar(abrirLivro, 6)
 abrirLivro.Activated:Connect(function()
+	Mapa.fechar()
 	Livro.alternar()
 end)
 -- A magia do jogador: só informa, não é botão. Fica vazia até o Despertar.
@@ -631,6 +621,7 @@ end)
 Livro.iniciar(tela, function(mensagem, tempo)
 	avisar(mensagem, tempo)
 end)
+Mapa.iniciar(tela)
 
 -- Mira: um ponto e quatro traços que abrem ao atirar.
 local mira = Instance.new("Frame")
@@ -740,7 +731,12 @@ UserInputService.InputBegan:Connect(function(entrada, jaUsada)
 	elseif entrada.KeyCode == Config.TeclaDoLivro then
 		cancelar()
 		atirando = false
+		Mapa.fechar()
 		Livro.alternar()
+	elseif entrada.KeyCode == Config.TeclaDoMapa and not Livro.aberto() then
+		cancelar()
+		atirando = false
+		Mapa.alternar()
 	else
 		local i = table.find(Config.Teclas, entrada.KeyCode)
 		if i then
@@ -774,12 +770,13 @@ end)
 
 -- Câmera por cima do ombro e corpo virado para a mira.
 RunService:BindToRenderStep("MiraHazama", Enum.RenderPriority.Camera.Value - 1, function()
-	local travar = noPC() and vivo() and not cursorSolto and not Livro.aberto() and not GuiService.MenuIsOpen
+	local travar = noPC() and vivo() and not cursorSolto and not Livro.aberto() and not Mapa.aberto() and not GuiService.MenuIsOpen
 	UserInputService.MouseBehavior = if travar then Enum.MouseBehavior.LockCenter else Enum.MouseBehavior.Default
 	UserInputService.MouseIconEnabled = not travar
-	mira.Visible = vivo() and not Livro.aberto()
-	painel.Visible = not Livro.aberto()
+	mira.Visible = vivo() and not Livro.aberto() and not Mapa.aberto()
+	painel.Visible = not Livro.aberto() and not Mapa.aberto()
 	estado.Visible = not Livro.aberto()
+	Mapa.mostrar(not Livro.aberto())
 	local personagem = jogador.Character
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	local raiz = minhaRaiz()
@@ -925,7 +922,7 @@ end
 task.spawn(function()
 	while true do
 		local id = basico()
-		if id and atirando and not Livro.aberto() and not segurando and vivo() and not puxandoSol() then
+		if id and atirando and not Livro.aberto() and not Mapa.aberto() and not segurando and vivo() and not puxandoSol() then
 			pedir(id)
 			abertura = math.min(12, abertura + 5)
 			task.wait(Config.Habilidades[id].recarga)

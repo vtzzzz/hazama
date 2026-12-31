@@ -2,7 +2,7 @@ import os,sys;RAIZ=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 L=lambda p:open(RAIZ+'/'+p,encoding='utf-8').read()
 mod=lambda n,p:f'MOD["{n}"]=function() local script={{Parent=Srv}} '+L('src/'+p+'.luau').replace('--!strict','').replace('export type','type')+'\nend\n'
 srv=''.join(f'pasta("{n}",Srv) '+mod(n,'server/'+n) for n in('Combate','Fogo','Gelo'))
-open(sys.argv[1],'w',encoding='utf-8').write('local MOSTRA=print\n'+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+mod('Config','shared/Config')+srv+'''
+open(sys.argv[1],'w',encoding='utf-8').write('local MOSTRA=print\n'+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+mod('Config','shared/Config')+mod('Chao','shared/Chao')+srv+'''
 local Config=require(Hz.Config) local G=Config.Gelo local Combate=require(Srv.Combate) local Gelo=require(Srv.Gelo)
 local U,S2=Gelo.usar,Gelo.segundo
 for _,id in Config.Magias.Gelo.habilidades do assert(U[id],"falta "..id) end assert(U[Config.Magias.Gelo.basico]) MOSTRA("ok todas as habilidades existem")
