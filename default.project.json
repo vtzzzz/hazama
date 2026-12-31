@@ -1,0 +1,212 @@
+{
+ "name": "Hazama",
+ "tree": {
+  "$className": "DataModel",
+  "ReplicatedStorage": {
+   "$className": "ReplicatedStorage",
+   "Hazama": {
+    "$path": "src/shared"
+   },
+   "Remotes": {
+    "$className": "Folder",
+    "Conjurar": {
+     "$className": "RemoteEvent"
+    },
+    "Recarga": {
+     "$className": "RemoteEvent"
+    },
+    "NumeroDeDano": {
+     "$className": "RemoteEvent"
+    },
+    "Aviso": {
+     "$className": "RemoteEvent"
+    },
+    "Efeito": {
+     "$className": "RemoteEvent"
+    },
+    "TrocarKit": {
+     "$className": "RemoteEvent"
+    },
+    "Esquivar": {
+     "$className": "RemoteEvent"
+    },
+    "MontarKit": {
+     "$className": "RemoteEvent"
+    }
+   },
+   "Modelos": {
+    "$className": "Folder",
+    "Varinha": {
+     "$path": "src/mundo/Varinha.model.json"
+    },
+    "KiraReflexo": {
+     "$path": "src/mundo/KiraReflexo.model.json"
+    }
+   },
+   "Malhas": {
+    "$path": "src/malhas"
+   }
+  },
+  "ServerScriptService": {
+   "$className": "ServerScriptService",
+   "Servidor": {
+    "$path": "src/server"
+   }
+  },
+  "StarterPlayer": {
+   "$className": "StarterPlayer",
+   "$properties": {
+    "CameraMode": "Classic",
+    "CameraMinZoomDistance": 9,
+    "CameraMaxZoomDistance": 28,
+    "CharacterWalkSpeed": 20,
+    "CharacterUseJumpPower": false,
+    "CharacterJumpHeight": 9,
+    "EnableMouseLockOption": false
+   },
+   "StarterPlayerScripts": {
+    "$className": "StarterPlayerScripts",
+    "Cliente": {
+     "$path": "src/client"
+    }
+   },
+   "StarterCharacterScripts": {
+    "$className": "StarterCharacterScripts",
+    "Animate": {
+     "$path": "src/personagem/Animate.client.luau"
+    }
+   }
+  },
+  "Lighting": {
+   "$className": "Lighting",
+   "$properties": {
+    "Technology": "Future",
+    "ClockTime": 16.4,
+    "Brightness": 2.6,
+    "ExposureCompensation": 0.15,
+    "Ambient": [
+     0.4,
+     0.42,
+     0.48
+    ],
+    "OutdoorAmbient": [
+     0.52,
+     0.54,
+     0.6
+    ],
+    "EnvironmentDiffuseScale": 0.6,
+    "EnvironmentSpecularScale": 0.5
+   },
+   "Atmosfera": {
+    "$className": "Atmosphere",
+    "$properties": {
+     "Density": 0.33,
+     "Offset": 0.1,
+     "Color": [
+      0.78,
+      0.86,
+      0.88
+     ],
+     "Decay": [
+      0.5,
+      0.6,
+      0.66
+     ],
+     "Glare": 0.2,
+     "Haze": 1.6
+    }
+   },
+   "Brilho": {
+    "$className": "BloomEffect",
+    "$properties": {
+     "Intensity": 0.7,
+     "Size": 28,
+     "Threshold": 1.1
+    }
+   },
+   "Cores": {
+    "$className": "ColorCorrectionEffect",
+    "$properties": {
+     "Contrast": 0.08,
+     "Saturation": 0.12
+    }
+   }
+  },
+  "Workspace": {
+   "$className": "Workspace",
+   "Chao": {
+    "$className": "Part",
+    "$properties": {
+     "Anchored": true,
+     "Size": [
+      520,
+      2,
+      520
+     ],
+     "Position": [
+      0,
+      -1,
+      0
+     ],
+     "Material": "Grass",
+     "Color": [
+      0.42,
+      0.55,
+      0.4
+     ]
+    }
+   },
+   "Inicio": {
+    "$className": "SpawnLocation",
+    "$properties": {
+     "Anchored": true,
+     "Size": [
+      14,
+      1,
+      14
+     ],
+     "Position": [
+      0,
+      0.5,
+      44
+     ],
+     "Material": "Slate",
+     "Color": [
+      0.45,
+      0.43,
+      0.5
+     ],
+     "Neutral": true,
+     "Duration": 0
+    }
+   },
+   "Arena": {
+    "$path": "src/mundo/Arena.model.json"
+   },
+   "Koda": {
+    "$path": "src/mundo/Koda.model.json"
+   },
+   "$properties": {
+    "StreamingEnabled": false
+   },
+   "Iron": {
+    "$path": "src/mundo/Iron.model.json"
+   },
+   "Fortaleza": {
+    "$path": "src/mundo/Fortaleza.model.json"
+   },
+   "Kira": {
+    "$path": "src/mundo/Kira.model.json"
+   },
+   "Santuario": {
+    "$path": "src/mundo/Santuario.model.json"
+   },
+   "Altar": {
+    "$path": "src/mundo/Altar.model.json"
+   },
+   "Tenryu": {
+    "$path": "src/mundo/Tenryu.model.json"
+   }
+  }
+ }
+}

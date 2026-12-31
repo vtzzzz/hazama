@@ -1,0 +1,3 @@
+-- Este script existe só para ocupar o lugar da animação padrão do Roblox.
+-- O nome "Animate" impede o jogo de colocar a original.
+-- As poses de verdade ficam em Cliente/Movimento.
