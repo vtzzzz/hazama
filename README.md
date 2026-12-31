@@ -36,6 +36,7 @@ O mapa pequeno fica no canto superior esquerdo. M ou um clique nele abre o grand
 
 - Magia de Fogo, com 9 habilidades, de Trovão, com 7, e de Gelo, com 8
 - O Despertar: cada jogador recebe uma magia sorteada, para sempre
+- Maestria: cinco títulos por chefe, guardados entre partidas e escolhidos no Livro de Magias
 - Quatro chefes: Koda, Iron, Kira e Tenryū
 - Seis regiões, o Santuário da Origem e três ilhas de prova no mesmo mundo, com mapa
 - Livro de Magias para ler as habilidades e montar o kit

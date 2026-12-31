@@ -65,6 +65,28 @@ Textos.Fichas = {
 	ZeroAbsoluto = { comoUsar = "Entre no meio dos inimigos e aperte. O gelo estoura um instante depois, no lugar onde você estiver, e enche o Frio de todos.", combina = "Chegue pela Trilha de Gelo e use a Armadura de Geada para aguentar a carga.", numeros = { { "Dano", n(G.zero.dano) }, { "Carga", n(G.zero.espera) .. " s" }, { "Área", n(G.zero.raio) .. " studs" } } },
 } :: { [string]: Ficha }
 
+-- Títulos da Maestria. O livro só mostra os que o jogador já ganhou, e nenhum explica a luta.
+Textos.Titulos = {
+	Koda = { Vitoria = "Passo na Bruma", SemCair = "Névoa Intacta", Sozinho = "Eco Solitário", Rapida = "Vento da Manhã", Completa = "Voz das Brumas" },
+	Kira = { Vitoria = "Sob a Lua Branca", SemCair = "Neve sem Pegadas", Sozinho = "Lua Solitária", Rapida = "Estrela Cadente", Completa = "Décima Cauda" },
+	Iron = { Vitoria = "Marca de Ferro", SemCair = "Aço sem Trinca", Sozinho = "Contra o Colosso", Rapida = "Martelo Veloz", Completa = "Alma da Fortaleza" },
+	Tenryu = { Vitoria = "Olhar do Dragão", SemCair = "Chama que Não Apaga", Sozinho = "Diante do Eterno", Rapida = "À Frente do Tempo", Completa = "Herança Primordial" },
+} :: { [string]: { [string]: string } }
+Textos.Conquistas = {
+	Vitoria = "Venceu",
+	SemCair = "Venceu do começo ao fim sem cair",
+	Sozinho = "Venceu sem ajuda",
+	Rapida = "Venceu em pouco tempo",
+	Completa = "Reuniu as quatro conquistas",
+} :: { [string]: string }
+
+-- "Koda.SemCair" vira o título escrito. Id que não existe mais devolve nil.
+function Textos.titulo(id: string): string?
+	local partes = string.split(id, ".")
+	local doChefe = Textos.Titulos[partes[1]]
+	return doChefe and doChefe[partes[2] or ""]
+end
+
 -- Magias que já têm desenho no documento, mas ainda não foram programadas.
 -- Cada linha: nome, papel, é suprema?, o que faz.
 export type Futura = { nome: string, origem: string, passiva: string, habilidades: { { any } } }

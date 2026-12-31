@@ -8,7 +8,7 @@ def base(cli=True):
     mods=''.join(f'MOD["{n.split(".")[0]}"]=function() {S("client/"+n+".luau")}\nend\n' for n in('Efeitos','EfeitosFogo','EfeitosTrovao','EfeitosRaio','EfeitosEletricos','Vfx','EfeitosChefes','EfeitosTenryu','AurasDosChefes','AnimarTenryu.client','Poses'))
     srv=''.join(f'MOD["{n}"]=function() local script={{Parent=Srv}} {S("server/"+n+".luau")}\nend\n' for n in('Chefe','Tenryu'))
     return open(AQ+'/motor.luau',encoding='utf-8').read()+f'MOD["Config"]=function() {S("shared/Config.luau")}\nend\nMOD["TextosDoLivro"]=function() local script={{Parent=Hz}} {S("shared/TextosDoLivro.luau")}\nend\n'+mods+malhas_falsas(['Efeitos','Tenryu'])+f'''
-local Srv=pasta("Servidor",game) for _,n in {{"Combate","Chefe","Tenryu"}} do pasta(n,Srv) end
+local Srv=pasta("Servidor",game) for _,n in {{"Combate","Maestria","Chefe","Tenryu"}} do pasta(n,Srv) end
 RunService.Heartbeat.Wait=function() task.wait(1/60) return 1/60 end
 local os={{clock=function() return agora end}}
 '''+srv
@@ -24,7 +24,8 @@ local onde=V(2,3,22) met.GetPivot=(function(v) return function(o) if o==per2 the
 Players._p.GetPlayers=function() return {eu} end
 local danos,porAtaque,conta,avisos={}, {}, {}, {}
 local ataque="?"
-MOD["Combate"]=function() return {ferirJogador=function(_,n) porAtaque[ataque]=(porAtaque[ataque] or 0)+n end,naArena=function(p,c) return ((p:GetPivot().Position-c:GetAttribute("ArenaCentro"))*V(1,0,1)).Magnitude<c:GetAttribute("ArenaRaio") end} end
+MOD["Maestria"]=function() return {comecar=function() return {feriram={},passaram={}} end} end
+MOD["Combate"]=function() return {lutas={},muralhaEntre=function() end,ferirJogador=function(_,n) porAtaque[ataque]=(porAtaque[ataque] or 0)+n end,naArena=function(p,c) return ((p:GetPivot().Position-c:GetAttribute("ArenaCentro"))*V(1,0,1)).Magnitude<c:GetAttribute("ArenaRaio") end} end
 local E=require(Cli:FindFirstChild("Efeitos")) for _,n in {"EfeitosFogo","EfeitosTrovao","EfeitosRaio","EfeitosChefes","EfeitosTenryu"} do require(Cli:FindFirstChild(n)) end
 local NOME={DragaoSopro="sopro",DragaoRasante="rasante",DragaoMeteoro="meteoros",DragaoCerco="cerco",DragaoChifres="chifres",DragaoRelogio="relogio"}
 Rem.Efeito._p.FireAllClients=function(_,n,x) conta[n]=(conta[n] or 0)+1 if NOME[n] then ataque=NOME[n] end E.tocar(n,x) end

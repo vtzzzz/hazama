@@ -281,6 +281,14 @@ Config.Kira = {
 	espelhos = { copias = 3, tempo = 4.5, danoBase = 10, danoPorCopia = 7, raio = 10, tonta = 3 },
 }
 
+-- Maestria: quatro conquistas por chefe, cada uma com um título. As quatro juntas dão a "Completa".
+-- "rapida" é o tempo máximo em segundos, com o chefe já de pé. Estimativa: ajustar jogando.
+Config.Maestria = {
+	chefes = { "Koda", "Kira", "Iron", "Tenryu" },
+	conquistas = { "Vitoria", "SemCair", "Sozinho", "Rapida" },
+	rapida = { Koda = 90, Kira = 100, Iron = 150, Tenryu = 210 } :: { [string]: number },
+}
+
 -- Chefe final do protótipo. A luta alterna voo e cabeça no chão, exposta.
 Config.Tenryu = {
 	titulo = "Tenryū, o Dragão Primordial",

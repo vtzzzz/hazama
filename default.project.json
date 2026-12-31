@@ -30,6 +30,9 @@
     "MontarKit": {
      "$className": "RemoteEvent"
     },
+    "UsarTitulo": {
+     "$className": "RemoteEvent"
+    },
     "Viajar": {
      "$className": "RemoteEvent"
     }

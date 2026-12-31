@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Hazama.Config)
 local Combate = require(script.Parent.Combate)
+local Maestria = require(script.Parent.Maestria)
 local Remotes = ReplicatedStorage.Remotes
 
 export type Dados = {
@@ -267,6 +268,7 @@ function Chefe.novo(nome: string, C: Dados)
 			for _, atributo in { "Lutando", "Vulneravel", "Vencido", "Oculto", "Exposto" } do
 				modelo:SetAttribute(atributo, false)
 			end
+			Combate.lutas[modelo] = nil
 			modelo:SetAttribute("Fase", 1)
 			modelo:SetAttribute("AcorrentadoAte", 0)
 			modelo:SetAttribute("EstaticoAte", 0)
@@ -311,15 +313,32 @@ function Chefe.novo(nome: string, C: Dados)
 				task.wait(1.4)
 			end
 			modelo:SetAttribute("Vulneravel", true)
+			local luta = Maestria.comecar(nome, jogadoresNaArena)
+			Combate.lutas[modelo] = luta
+			-- Um ataque dura segundos: quem entra e sai no meio dele também passou pela luta.
+			task.spawn(function()
+				while Combate.lutas[modelo] == luta do
+					for _, personagem in jogadoresNaArena() do
+						local jogador = Players:GetPlayerFromCharacter(personagem)
+						if jogador then
+							luta.passaram[jogador] = true
+						end
+					end
+					task.wait(0.25)
+				end
+			end)
 
 			local contador = 0
-			local lutaram: { [Player]: boolean } = {}
 			while not interrompido() do
 				if #jogadoresNaArena() == 0 then
 					task.wait(2.5)
+					-- A queimadura pode vencer o chefe depois que o último caiu.
+					if interrompido() then
+						break
+					end
 					if #jogadoresNaArena() == 0 then
 						-- A arena está vazia: o recado vai para quem lutou e caiu ou fugiu.
-						for jogador in lutaram do
+						for jogador in luta.passaram do
 							if jogador.Parent then
 								Remotes.Aviso:FireClient(jogador, nome .. " venceu desta vez. Tente de novo.", 3)
 							end
@@ -328,14 +347,7 @@ function Chefe.novo(nome: string, C: Dados)
 						return
 					end
 				end
-				local presentes = jogadoresNaArena()
-				acompanharGrupo(#presentes)
-				for _, personagem in presentes do
-					local jogador = Players:GetPlayerFromCharacter(personagem)
-					if jogador then
-						lutaram[jogador] = true
-					end
-				end
+				acompanharGrupo(#jogadoresNaArena())
 				if modelo:GetAttribute("Fase") == 1 and humanoide.Health <= humanoide.MaxHealth / 2 then
 					modelo:SetAttribute("Fase", 2)
 					segundaFase()

@@ -1,11 +1,11 @@
 --!strict
 -- O Despertar: cada jogador recebe uma magia, uma vez só, guardada para sempre.
 
-local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Hazama.Config)
+local Registro = require(script.Parent.Registro)
 
 local Despertar = {}
 
@@ -39,21 +39,10 @@ function Despertar.carregar(jogador: Player): string
 	local sorteada = Despertar.sortear(Random.new():NextNumber())
 	local guardada: any = nil
 	-- UpdateAsync lê e grava de uma vez: só escreve quando a leitura deu certo e não havia registro.
-	local certo, erro = false, nil :: any
-	for tentativa = 1, 3 do
-		if tentativa > 1 then
-			task.wait(1)
-		end
-		certo, erro = pcall(function()
-			DataStoreService:GetDataStore("Despertar"):UpdateAsync("Magia_" .. jogador.UserId, function(atual)
-				guardada = atual
-				return if atual == nil then sorteada else nil
-			end)
-		end)
-		if certo or not jogador.Parent then
-			break
-		end
-	end
+	local certo, erro = Registro.atualizar("Despertar", "Magia_" .. jogador.UserId, function(atual)
+		guardada = atual
+		return if atual == nil then sorteada else nil
+	end)
 	if not certo then
 		warn("Despertar: a magia de " .. jogador.Name .. " não foi lida nem guardada; vale só nesta sessão. " .. tostring(erro))
 	end
