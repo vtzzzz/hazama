@@ -70,6 +70,26 @@ Com o servidor MCP do Roblox Studio ligado, confira cada mudança no jogo, nunca
 3. Para cada habilidade: usar, capturar no golpe, 0,1 s, 0,3 s e 1 s depois. Descrever o que está fraco, ajustar e capturar de novo.
 4. Ordem: malhas dos chefes e varinha, andar/correr/esquivar, Bola de Fogo, Muro, Nuvem de Tempestade, e só então as outras.
 
+## Regiões (lugar separado, só para ver)
+
+`regioes.project.json` monta `Hazama regioes.rbxlx`, à parte do jogo: `ferramentas/bin/rojo build regioes.project.json -o "Hazama regioes.rbxlx"`. Teclas 1 a 6 viajam entre Aokiri, Shizume, Mizukage, Raikō, Kurai e Hikari.
+
+- `ferramentas/regioes/lugares.py`: o desenho de cada região. `base.py`: terreno, casas, pagodes, torii, árvores e o visualizador. Cada região tem cerca de 448 studs de lado.
+- `cd ferramentas/regioes && python3 gerar.py [regiao]` grava `src/regioes/mundo` (peças) e `src/regioes/dados` (terreno). Não editar esses dois à mão: quem ajustar algo no Studio deve passar a mudança para o `lugares.py`, senão ela se perde na próxima geração.
+- `python3 previas.py` refaz `Regioes previa.jpg` e `previas-regioes/`. São do visualizador, não do Studio.
+- O terreno só aparece com o jogo rodando: `Servidor.server.luau` o ergue com `WriteVoxels`. Clima, cores e partículas ficam em `Regioes.luau` e `Cliente.client.luau`.
+- Ainda não tem luta, bicho, missão nem ligação com o combate.
+
+## Trabalho em dupla
+
+O Vitor mexe no projeto junto com o Caio. Regras do Vitor, de 31/12/2026:
+
+1. Nunca enviar commit direto para a `main`. Toda mudança vai num ramo próprio e vira um PR.
+2. Só juntar o PR depois que o Vitor responder que aprova.
+3. Antes de começar e de novo antes de abrir o PR: `git fetch` e ler os commits e PRs novos. Se houver, verificar se dão conflito com o que foi feito (`git merge-tree --write-tree origin/main <ramo>`) e avisar.
+
+Nunca forçar o envio. Os `.rbxlx` ficam fora do Git: gerar com o rojo.
+
 ## Primeira vez neste projeto
 
 `bash ferramentas/instalar.sh` baixa rojo, luau e luau-lsp para `ferramentas/bin`. No Windows, usar o Git Bash. O caminho de Linux foi testado; o de Windows ainda não.
@@ -113,5 +133,7 @@ Próximos passos, nesta ordem:
 5. Medir o desempenho no celular. Kira tem cerca de 83 mil triângulos e Tenryū, 68 mil.
 
 Magia de Gelo, primeira versão, feita em 31/12 a pedido do Caio: também sem confirmação no Studio. Faltam Lâmina Fria, Silêncio Branco, Casulo e Fortaleza de Gelo, que são de apoio ao grupo.
+
+As seis regiões têm uma primeira versão visual, vista só no visualizador. Falta ele aprovar o visual e decidir o tamanho final do mapa.
 
 Proposta feita e ainda sem resposta dele: uma segunda suprema para Fogo e para Trovão.

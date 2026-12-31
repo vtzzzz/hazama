@@ -47,7 +47,7 @@ for (const b of content) {
     children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 2400 },
       children: [new TextRun({ text: 'História e jogo, refeitos para o Roblox', font: FONT, size: 26, italics: true, color: '666666' })] }));
     children.push(new Paragraph({ alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text: 'Versão 20, 30 de dezembro de 2026', font: FONT, size: 22, color: '666666' })] }));
+      children: [new TextRun({ text: 'Versão 21, 30 de dezembro de 2026', font: FONT, size: 22, color: '666666' })] }));
     children.push(new Paragraph({ children: [new PageBreak()] }));
   } else if (k === 'chapter') {
     const num = b[1];

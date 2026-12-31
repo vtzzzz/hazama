@@ -427,6 +427,7 @@ module.exports=[
  "Tenryū com escamas de carvão, bordas carmesim e detalhes dourados. Os modelos antigos estão guardados de recordação.",
  "Centelha, um disparo simples no botão esquerdo do mouse, sem gasto de mana. É proposta e não ocupa espaço no kit.",
  "Mira no centro da tela, com câmera por cima do ombro, ajuda leve de mira e prévia da área no chão.",
+ "As seis regiões em uma primeira versão visual, num lugar separado do Studio, para andar e ver. Ainda sem luta, bichos nem missões.",
  "Vida e mana no canto superior direito e o kit nas teclas de 1 a 5, com a explicação só ao passar o mouse.",
  "Interações entre habilidades: as Correntes detonam a queimadura, o Sol fere mais quem está queimando e tiros que atravessam o Muro ganham força.",
  "Bonecos de treino, combo, escudo, queimadura e mana.",
