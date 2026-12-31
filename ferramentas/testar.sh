@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.."; T="$PWD/ferramentas/bin"; X=$(mktemp -d); falhou=0
 PY=python3; case "$(uname -s)" in MINGW*|MSYS*) PY=python; export PYTHONUTF8=1 ;; esac
 "$T/rojo" sourcemap --include-non-scripts default.project.json -o sourcemap.json >/dev/null
-echo "== tipos"; S=$("$T/luau-lsp" analyze --definitions="$T/globalTypes.d.luau" --sourcemap=sourcemap.json src 2>&1 | grep -v "INFO\|WARN"); rm -f sourcemap.json
+echo "== tipos"; S=$("$T/luau-lsp" analyze --definitions="$T/globalTypes.d.luau" --sourcemap=sourcemap.json src/shared src/server src/client src/personagem 2>&1 | grep -v "INFO\|WARN"); "$T/rojo" sourcemap --include-non-scripts regioes.project.json -o sourcemap.json >/dev/null; S="$S$("$T/luau-lsp" analyze --definitions="$T/globalTypes.d.luau" --sourcemap=sourcemap.json src/regioes/*.luau 2>&1 | grep -v "INFO\|WARN")"; rm -f sourcemap.json
 if [ -n "$S" ]; then echo "$S"; falhou=1; fi
 echo "== compilar"; while read -r f; do "$T/luau-compile" --null "$f" >/dev/null || { echo "FALHOU $f"; falhou=1; }; done < <(find src -name '*.luau')
 for t in combate fogo trovao gelo chefe despertar; do

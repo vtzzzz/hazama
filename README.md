@@ -12,6 +12,10 @@ Para testar uma magia certa no Studio, escreva o nome dela em `Config.MagiaDeTes
 
 No Output devem aparecer as mensagens "Malhas 3D de ... prontas" e "Movimento próprio ligado". Se o jogo for publicado, ligue "Allow Mesh / Image APIs" em Experience Settings > Security. Sem isso, os chefes e a varinha voltam para os modelos antigos, feitos de peças.
 
+## Ver as regiões
+
+Gere com `rojo build regioes.project.json -o "Hazama regioes.rbxlx"`, abra no Studio e aperte Play. As teclas 1 a 6 levam a cada região, e Shift corre.
+
 ## Controles
 
 | Tecla | Ação |

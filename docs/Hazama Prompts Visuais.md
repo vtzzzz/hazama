@@ -1,6 +1,6 @@
 # Hazama: prompts visuais
 
-Cada personagem tem dois prompts prontos para copiar: **Conceito** (só o personagem, para o modelador) e **No Roblox** (dentro do jogo, com jogadores em cena). São 197 entradas. Os prompts estão em inglês porque os geradores costumam responder melhor.
+Cada personagem tem dois prompts prontos para copiar: **Conceito** (só o personagem, para o modelador) e **No Roblox** (dentro do jogo, com jogadores em cena). São 203 entradas. Os prompts estão em inglês porque os geradores costumam responder melhor.
 
 Para pedir vistas de frente, lado e costas, acrescente no fim do Conceito: `Character turnaround sheet, front, side and back views, neutral pose.`
 
@@ -1579,4 +1579,37 @@ Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand 
 ### Zero Absoluto
 ```
 Game VFX concept art for a Roblox-style fantasy fight, a small mage with a wand casting ice magic, faceted clear crystal with deep blue edges and near-white cores, no fire, no lightning, bold clean shapes, dark arena at dusk, no text. Light is sucked into the mage, a moment of stillness, then a huge ring of ice bursts outward and freezes everyone around.
+
+# Regiões
+
+Servem para comparar com a primeira versão em 3D.
+
+### Aokiri, a região
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a green valley at late afternoon full of soft mist, bamboo groves, a wide school of magic with curved blue-gray roofs and a red gate, a river with an arched red bridge, a colossal sacred tree with teal and pink glowing leaves on a hill, and a five-story monastery half sunk in a turquoise lake.
+```
+
+### Shizume, a região
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a dark green giant forest, colossal trees with thick roots, small wooden houses hanging from the trunks linked by rope bridges with pale green lanterns, glowing mushrooms, ferns, and an old stepped temple being swallowed by roots at the end of the trail.
+```
+
+### Mizukage, a região
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: turquoise sea with small islands, wooden piers and houses on stilts, sailing boats with ribbed sails, a colossal red gate standing in the water, flooded marble ruins with a glowing blue sphere, a gigantic rune-covered anchor with a broken chain, tilted shipwrecks.
+```
+
+### Raikō, a região
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: snowy peaks at night under a permanent thunderstorm, a blue pagoda shrine on the highest mountain ringed by copper lightning rods, floating rocks with snow on top, glowing blue and purple crystals, an electrified mine entrance with rails, blacksmith huts with orange fires.
+```
+
+### Kurai, a região
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a dark kingdom under a crimson sky, black rocky ground, blood-red maple trees, a huge black and red clan fortress with a horned demon mask over the gate, a bridge over a purple chasm, an empty cracked throne, and a warm village festival with lanterns and a big drum.
+```
+
+### Hikari, a região
+```
+Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a bright kingdom of light, green terraces, white and gold trees, a white marble observatory with a blue dome and giant golden rings around it, a round astrolabe plaza, a long library with columns, a shrine holding a small sun, pools reflecting constellations, floating islands.
 ```
