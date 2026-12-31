@@ -8,7 +8,9 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Hazama.Config)
 local CampoDeTreino = require(script.Parent.CampoDeTreino)
 local Combate = require(script.Parent.Combate)
+local Despertar = require(script.Parent.Despertar)
 local Fogo = require(script.Parent.Fogo)
+local Gelo = require(script.Parent.Gelo)
 local Iron = require(script.Parent.Iron)
 local Kira = require(script.Parent.Kira)
 local Koda = require(script.Parent.Koda)
@@ -31,16 +33,6 @@ local function aoNascer(personagem: Model)
 	personagem:WaitForChild("HumanoidRootPart", 10)
 end
 
--- Kit de cada magia, enquanto o jogador estiver no servidor.
-local montados: { [Player]: { [string]: { string } } } = {}
-
-local function usarMagia(jogador: Player, magia: string)
-	local meus = montados[jogador] or {}
-	montados[jogador] = meus
-	jogador:SetAttribute("Magia", magia)
-	jogador:SetAttribute("Kit", table.concat(meus[magia] or Config.Magias[magia].inicial, ","))
-end
-
 local function emCombate(jogador: Player): boolean
 	if ((jogador:GetAttribute("Combo") :: number?) or 0) > 0 then
 		Remotes.Aviso:FireClient(jogador, "Termine o combate para mexer no kit", 1.5)
@@ -53,7 +45,6 @@ local function aoEntrar(jogador: Player)
 	recargas[jogador] = {}
 	jogador:SetAttribute("Mana", Config.ManaMaxima)
 	jogador:SetAttribute("Combo", 0)
-	usarMagia(jogador, "Fogo")
 	jogador:SetAttribute("BonusDoCombo", 0)
 	jogador.CharacterAdded:Connect(function(personagem)
 		jogador:SetAttribute("Mana", Config.ManaMaxima)
@@ -62,6 +53,10 @@ local function aoEntrar(jogador: Player)
 	if jogador.Character then
 		task.spawn(aoNascer, jogador.Character)
 	end
+	-- Demora. Até chegar, Conjurar e MontarKit recusam; se ele sair antes, nada fica guardado aqui.
+	local magia = Despertar.carregar(jogador)
+	jogador:SetAttribute("Kit", table.concat(Config.Magias[magia].inicial, ","))
+	jogador:SetAttribute("Magia", magia)
 end
 
 local function numeroValido(n: number): boolean
@@ -76,11 +71,11 @@ Remotes.Conjurar.OnServerEvent:Connect(function(jogador: Player, id: unknown, mi
 	if not (numeroValido(mira.X) and numeroValido(mira.Y) and numeroValido(mira.Z)) then
 		return
 	end
-	if not Config.kitTem(jogador, id) then
+	if not jogador:GetAttribute("Magia") or not Config.kitTem(jogador, id) then
 		return
 	end
 	local habilidade = Config.Habilidades[id]
-	local usar = Fogo.usar[id] or Trovao.usar[id]
+	local usar = Fogo.usar[id] or Trovao.usar[id] or Gelo.usar[id]
 	local minhas = recargas[jogador]
 	local personagem = jogador.Character
 	if not habilidade or not usar or not minhas or not personagem then
@@ -99,7 +94,7 @@ Remotes.Conjurar.OnServerEvent:Connect(function(jogador: Player, id: unknown, mi
 	local agora = os.clock()
 	local giro = if typeof(giroPedido) == "number" and numeroValido(giroPedido) then giroPedido else 0
 	local limite = Config.Habilidades[id].alcance
-	local segundo = Fogo.segundo[id] or Trovao.segundo[id]
+	local segundo = Fogo.segundo[id] or Trovao.segundo[id] or Gelo.segundo[id]
 	if segundo and personagem:GetAttribute(segundo.ativo) then
 		-- Segundo toque: não gasta mana nem espera recarga.
 		local ate = mira - raiz.Position
@@ -136,17 +131,9 @@ Remotes.Conjurar.OnServerEvent:Connect(function(jogador: Player, id: unknown, mi
 	usar({ jogador = jogador, personagem = personagem, raiz = raiz, origem = origem, alvo = alvo, carga = carga, giro = giro })
 end)
 
--- T passa para a próxima magia, com o kit que o jogador montou nela.
-Remotes.TrocarKit.OnServerEvent:Connect(function(jogador: Player)
-	if not emCombate(jogador) then
-		local atual = table.find(Config.OrdemDasMagias, (jogador:GetAttribute("Magia") :: string?) or "Fogo") or 1
-		usarMagia(jogador, Config.OrdemDasMagias[atual % #Config.OrdemDasMagias + 1])
-	end
-end)
-
--- Pedido do Livro de Magias. O servidor confere cada habilidade.
+-- Pedido do Livro de Magias. O servidor confere cada habilidade, e a magia tem de ser a do jogador.
 Remotes.MontarKit.OnServerEvent:Connect(function(jogador: Player, magia: unknown, pedido: unknown)
-	if typeof(magia) ~= "string" or typeof(pedido) ~= "table" or emCombate(jogador) then
+	if typeof(magia) ~= "string" or typeof(pedido) ~= "table" or magia ~= jogador:GetAttribute("Magia") or emCombate(jogador) then
 		return
 	end
 	local kit: { string } = {}
@@ -158,10 +145,7 @@ Remotes.MontarKit.OnServerEvent:Connect(function(jogador: Player, magia: unknown
 		kit[i] = id
 	end
 	if Config.kitValido(magia, kit) then
-		local meus = montados[jogador] or {}
-		montados[jogador] = meus
-		meus[magia] = kit
-		usarMagia(jogador, magia)
+		jogador:SetAttribute("Kit", table.concat(kit, ","))
 	end
 end)
 
@@ -195,7 +179,6 @@ Players.PlayerAdded:Connect(aoEntrar)
 Players.PlayerRemoving:Connect(function(jogador)
 	recargas[jogador] = nil
 	esquivas[jogador] = nil
-	montados[jogador] = nil
 	Combate.esquecer(jogador)
 end)
 for _, jogador in Players:GetPlayers() do

@@ -27,6 +27,9 @@ end
 
 local function semJogadores(): RaycastParams
 	local ignorar: { Instance } = {}
+	if Combate.muralhas then
+		table.insert(ignorar, Combate.muralhas)
+	end
 	for _, outro in Players:GetPlayers() do
 		if outro.Character then
 			table.insert(ignorar, outro.Character)

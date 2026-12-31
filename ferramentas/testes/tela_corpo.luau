@@ -1,7 +1,8 @@
 
 local jogador:any=jog; local task:any={spawn=function(f) end}; local ESCURO=Color3.fromRGB(24,20,30)
-local apertar:any,soltar:any,cancelar:any=function() end,function() end,function() end; local Livro:any={}; local TrocarKit:any={}
+local apertar:any,soltar:any,cancelar:any=function() end,function() end,function() end; local Livro:any={}
 local function kit() local _,k=Config.lerKit(jogador) return k end
+local function minhaMagia() return jogador:GetAttribute("Magia") end
 local tela=novo("ScreenGui")
 local function arredondar(onde: GuiObject, raio: number)
 	local canto = Instance.new("UICorner")
@@ -151,9 +152,6 @@ topo.Parent = tela
 local nomeDoChefe = texto(topo, "Koda, o Guardião das Brumas", 18)
 nomeDoChefe.Size = UDim2.new(1, 0, 0, 22)
 local barraKoda, textoKoda = barra(topo, 24, 18, Color3.fromRGB(95, 200, 195))
-local dicaDoChefe = texto(topo, "", 14)
-dicaDoChefe.Position = UDim2.fromOffset(0, 45)
-dicaDoChefe.Size = UDim2.new(1, 0, 0, 20)
 
 type Botao = { sombra: Frame, tempo: TextLabel, nome: TextLabel, custo: TextLabel, fundo: TextButton, borda: UIStroke, faixa: Frame, tecla: TextLabel }
 local botoes: { Botao } = {}
@@ -242,34 +240,34 @@ for i in Config.Teclas do
 	end)
 end
 
-local function atalho(x: number, largura: number): TextButton
-	local b = Instance.new("TextButton")
-	b.Position = UDim2.new(0, x, 0, -34)
-	b.Size = UDim2.fromOffset(largura, 26)
-	b.BackgroundColor3 = Color3.fromRGB(18, 15, 22)
-	b.BackgroundTransparency = 0.3
-	b.BorderSizePixel = 0
-	b.Font = Enum.Font.GothamBold
-	b.TextColor3 = CLARO
-	b.TextSize = 13
-	b.Parent = painel
-	arredondar(b, 6)
-	return b
-end
-local abrirLivro = atalho(0, 158)
+local abrirLivro = Instance.new("TextButton")
+abrirLivro.Position = UDim2.new(0, 0, 0, -34)
+abrirLivro.Size = UDim2.fromOffset(158, 26)
+abrirLivro.BackgroundColor3 = Color3.fromRGB(18, 15, 22)
+abrirLivro.BackgroundTransparency = 0.3
+abrirLivro.BorderSizePixel = 0
+abrirLivro.Font = Enum.Font.GothamBold
+abrirLivro.TextColor3 = CLARO
+abrirLivro.TextSize = 13
 abrirLivro.Text = "B   Livro de Magias"
+abrirLivro.Parent = painel
+arredondar(abrirLivro, 6)
 abrirLivro.Activated:Connect(function()
 	Livro.alternar()
 end)
-local trocar = atalho(166, 104)
-trocar.Activated:Connect(function()
-	TrocarKit:FireServer()
-end)
+-- A magia do jogador: só informa, não é botão. Fica vazia até o Despertar.
+local nomeDaMagia = texto(painel, "", 13)
+nomeDaMagia.Position = UDim2.new(0, 170, 0, -34)
+nomeDaMagia.Size = UDim2.fromOffset(200, 26)
+nomeDaMagia.TextXAlignment = Enum.TextXAlignment.Left
 
 local function mostrarKit()
 	cancelar()
-	local magia = Config.lerKit(jogador)
-	trocar.Text = "T   " .. Textos.Paginas[magia].nome
+	local magia = minhaMagia()
+	if magia then
+		nomeDaMagia.Text = "Magia: " .. Textos.Paginas[magia].nome
+		nomeDaMagia.TextColor3 = Config.CorDoElemento[magia]
+	end
 	for i, id in kit() do
 		local habilidade = Config.Habilidades[id]
 		local botao = botoes[i]

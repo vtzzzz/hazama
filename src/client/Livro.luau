@@ -1,5 +1,5 @@
 --!strict
--- Livro de Magias: explica cada habilidade e monta o kit. Sem imagens: quem conduz
+-- Livro de Magias: explica cada habilidade e monta o kit da magia do jogador. Sem imagens: quem conduz
 -- a leitura é o tamanho do texto e a cor de cada magia.
 -- Três colunas: as magias, a lista de habilidades e a ficha da escolhida.
 
@@ -133,7 +133,7 @@ local desenhar: () -> ()
 -- Coloca a habilidade no espaço. Se ela já estava em outro, os dois trocam.
 local function equipar(id: string, espaco: number)
 	local magia, atual = Config.lerKit(jogador)
-	local kit = if magia == magiaAberta then table.clone(atual) else table.clone(Config.Magias[magiaAberta].inicial)
+	local kit = table.clone(atual)
 	local suprema = Config.Habilidades[id].suprema == true
 	if suprema and espaco ~= 5 then
 		avisar("Supremas só entram no espaço 5", 2)
@@ -147,7 +147,7 @@ local function equipar(id: string, espaco: number)
 		kit[antes] = kit[espaco]
 	end
 	kit[espaco] = id
-	MontarKit:FireServer(magiaAberta, kit)
+	MontarKit:FireServer(magia, kit)
 end
 
 ------------------------------------------------------------ colunas
@@ -244,12 +244,15 @@ local function paginaPronta(id: string)
 		centro(escrever(q, par[1], 4, 40, 156, 18, 12, OSSO2))
 	end
 
-	-- Kit: clicar num espaço equipa a habilidade aberta.
+	-- Kit: clicar num espaço equipa a habilidade aberta. Só na magia do jogador.
+	if not usando then
+		escrever(pagina, "A magia de cada um nasce no Despertar e não se troca.", X_FICHA, 432, L_FICHA, 20, 15, OSSO2)
+		return
+	end
 	local basico = hid == magia.basico
-	local kit = if usando then meuKit else magia.inicial
-	escrever(pagina, if usando then "Seu kit" else "Kit inicial desta magia", X_FICHA, 432, 220, 18, 15, OSSO, FORTE)
+	escrever(pagina, "Seu kit", X_FICHA, 432, 220, 18, 15, OSSO, FORTE)
 	aDireita(escrever(pagina, if basico then "O tiro básico é o clique do mouse" elseif h.suprema then "Clique no espaço 5 para equipar" else "Clique em 1, 2, 3 ou 4 para equipar", X_FICHA + 220, 432, L_FICHA - 220, 18, 13, OSSO2))
-	for i, kid in kit do
+	for i, kid in meuKit do
 		local k = Config.Habilidades[kid]
 		local serve = not basico and ((i == 5) == (h.suprema == true))
 		local aqui = kid == hid
@@ -267,17 +270,7 @@ local function paginaPronta(id: string)
 		nome.TextYAlignment = Enum.TextYAlignment.Bottom
 		quadro(b, 40, 16, 46, 3, k.cor)
 	end
-	if usando then
-		escrever(pagina, "Shift corre     Q esquiva     Espaço duas vezes pula de novo     Alt solta o mouse", X_FICHA, 560, L_FICHA, 34, 13, OSSO2)
-	else
-		local usar = botao(pagina, X_FICHA, 554, L_FICHA, 46, cor, function()
-			MontarKit:FireServer(id, Config.Magias[id].inicial)
-		end)
-		canto(usar, 6)
-		usar.Text = "Usar a magia de " .. info.nome
-		usar.TextSize = 17
-		usar.TextColor3 = NOITE
-	end
+	escrever(pagina, "Shift corre     Q esquiva     Espaço duas vezes pula de novo     Alt solta o mouse", X_FICHA, 560, L_FICHA, 34, 13, OSSO2)
 end
 
 local function paginaFutura(f: Textos.Futura)
@@ -316,6 +309,10 @@ function Livro.aberto(): boolean
 end
 
 function Livro.alternar()
+	if not fundo.Visible and not jogador:GetAttribute("Magia") then
+		avisar("Sua magia ainda está despertando", 2)
+		return
+	end
 	fundo.Visible = not fundo.Visible
 	if fundo.Visible then
 		magiaAberta = (Config.lerKit(jogador))

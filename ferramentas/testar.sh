@@ -6,7 +6,7 @@ PY=python3; case "$(uname -s)" in MINGW*|MSYS*) PY=python; export PYTHONUTF8=1 ;
 echo "== tipos"; S=$("$T/luau-lsp" analyze --definitions="$T/globalTypes.d.luau" --sourcemap=sourcemap.json src 2>&1 | grep -v "INFO\|WARN"); rm -f sourcemap.json
 if [ -n "$S" ]; then echo "$S"; falhou=1; fi
 echo "== compilar"; while read -r f; do "$T/luau-compile" --null "$f" >/dev/null || { echo "FALHOU $f"; falhou=1; }; done < <(find src -name '*.luau')
-for t in combate fogo trovao; do
+for t in combate fogo trovao gelo chefe despertar; do
 	echo "== $t"
 	if $PY "ferramentas/testes/$t.py" "$X/$t.luau" && "$T/luau" "$X/$t.luau" > "$X/$t.txt" 2>&1; then tail -2 "$X/$t.txt"; else tail -15 "$X/$t.txt"; falhou=1; fi
 done

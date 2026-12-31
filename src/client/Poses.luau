@@ -156,6 +156,15 @@ local LISTA: { [string]: Pose } = {
 		{ 2.26, { dx = 0.55, dz = 0.15, dc = 0, ex = 0.55, ez = -0.15, ec = 0, cx = -0.85, rx = -0.3, n = 0.5, pd = 1.5, jd = -1.8, pe = -0.1, je = -1.7, y = -1.3 } },
 		{ 2.55, {} },
 	} },
+	-- Zero Absoluto: encolhe e segura a carga; abre tudo no estouro (Config.Gelo.zero.espera).
+	Recolher = { dura = 1.7, quadros = {
+		{ 0, { dx = 0.9, dz = 1.4, dc = 0, ex = 0.9, ez = -1.4, ec = 0, cx = 0.2, n = 0.3 } },
+		{ 0.35, { dx = 1.0, dy = 0.75, dc = 1.75, ex = 1.0, ey = -0.75, ec = 1.75, cx = -0.4, n = -0.45, y = -0.6, pd = 0.7, jd = -1.2, pe = 0.4, je = -1.1 } },
+		{ 1.08, { dx = 1.0, dy = 0.8, dc = 1.9, ex = 1.0, ey = -0.8, ec = 1.9, cx = -0.55, n = -0.55, y = -0.75, pd = 0.8, jd = -1.4, pe = 0.5, je = -1.3 } },
+		{ 1.18, { dx = 0.9, dz = 1.6, dc = 0, ex = 0.9, ez = -1.6, ec = 0, cx = 0.35, rx = 0.12, n = 0.5, pd = 0.35, pe = -0.35, jd = -0.2, je = -0.2 } },
+		{ 1.42, { dx = 0.8, dz = 1.5, dc = 0, ex = 0.8, ez = -1.5, ec = 0, cx = 0.3, rx = 0.1, n = 0.4, pd = 0.35, pe = -0.35, jd = -0.2, je = -0.2 } },
+		{ 1.7, {} },
+	} },
 	-- Sentença: aponta para o céu, segura e desce o braço no golpe.
 	Invocar = { dura = 2.1, quadros = {
 		{ 0, {} },
@@ -175,6 +184,7 @@ local DO_EFEITO: { [string]: string } = {
 	Furia = "Encarnar", Nuvem = "Invocar", Flecha = "Flechada", Perseguidor = "Estocada", Lancas = "Abrir", LancaVoa = "Arremesso", Aneis = "Fechar", AneisVazios = "Fechar",
 	Teia = "Rede", Ruptura = "Cravar", SolCaido = "PuxarSol",
 	FioPonta = "Cravar", FioLiga = "Rede", Sobrecarga = "Encarnar", OrbesEletricas = "Abrir",
+	NevascaCurta = "Fechar", ChaoCongelado = "Cravar", Muralha = "Erguer", Trilha = "Corte", ArmaduraDeGeada = "Abracar", Coroa = "Abrir", ZeroAbsoluto = "Recolher",
 }
 
 local tocando: { [Model]: { nome: string, desde: number } } = {}
@@ -231,6 +241,10 @@ function Poses.doEfeito(efeito: string, d: any)
 	local nome = DO_EFEITO[efeito]
 	if efeito == "Projetil" then
 		nome = if d.tipo == "BolaDeFogo" then "Arremesso" else "Disparo"
+	elseif efeito == "GeloTiro" then
+		nome = if d.tipo == "EstacaDeGelo" then "Estocada" else "Disparo"
+	elseif efeito == "CoroaDispara" and d.autor then
+		nome = "Arremesso"
 	elseif efeito == "Polaridade" then
 		nome = if d.puxa then "Puxar" else "Estourar"
 	elseif efeito == "Cadeia" and not d.de then

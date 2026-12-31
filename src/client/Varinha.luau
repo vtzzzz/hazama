@@ -141,7 +141,9 @@ local function colocar(jogador: Player, dt: number)
 	end
 	workspace:BulkMoveTo(posta.partes, onde, Enum.BulkMoveMode.FireCFrameChanged)
 
-	local cor = Config.CorDoElemento[(jogador:GetAttribute("Magia") :: string?) or "Fogo"]
+	-- Sem cor até a magia do jogador chegar do servidor.
+	local magia = jogador:GetAttribute("Magia") :: string?
+	local cor = if magia then Config.CorDoElemento[magia] else Color3.new(1, 1, 1)
 	if posta.gema.Color ~= cor then
 		posta.gema.Color = cor
 		for _, p in posta.acesas do

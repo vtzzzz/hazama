@@ -170,7 +170,6 @@ local function descansar(tempo: number)
 	end
 	acao("Cansado")
 	efeito("DragaoPousa", { ponto = chao(onde) })
-	avisar("Tenryū baixou a cabeça. Ataque!", 1.8)
 	modelo:SetAttribute("ExpostoAte", os.clock() + tempo)
 	local t = 0
 	while t < tempo and not interrompido() do
@@ -318,7 +317,6 @@ local function cerco()
 	acao("Rugir")
 	efeito("DragaoRuge", {})
 	efeito("DragaoCerco", { ponto = C.centro, de = C.raioDaArena, ate = c.ate, tempo = c.tempo })
-	avisar("Fique dentro do anel!", 1.6)
 	rondar(47, 13)
 	local t = 0
 	local livreEm: { [Model]: number } = {}
@@ -335,7 +333,6 @@ local function cerco()
 	if interrompido() then
 		return
 	end
-	avisar("Saia do meio!", 1.2)
 	efeito("AvisoCirculo", { ponto = C.centro, raio = c.ate + 2, tempo = c.aviso })
 	task.wait(c.aviso)
 	if not interrompido() then
@@ -376,7 +373,6 @@ local function relogio()
 	acao("Rugir")
 	local inicio = sorteio:NextNumber(0, 2 * math.pi)
 	efeito("DragaoRelogio", { ponto = C.centro, inicio = inicio, ponteiros = g.ponteiros, aviso = g.aviso, duracao = g.duracao, largura = g.largura })
-	avisar("Fuja dos ponteiros e do centro!", 1.8)
 	rondar(46, 22)
 	task.wait(g.aviso)
 	local t = 0

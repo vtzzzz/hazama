@@ -24,11 +24,11 @@ local onde=V(0,3,185) met.GetPivot=(function(v) return function(o) if o==per2 th
 Players._p.GetPlayers=function() return {eu} end
 local danos,porAtaque,conta,avisos={}, {}, {}, {}
 local ataque="?"
-MOD["Combate"]=function() return {ferirJogador=function(_,n) porAtaque[ataque]=(porAtaque[ataque] or 0)+n end} end
+MOD["Combate"]=function() return {ferirJogador=function(_,n) porAtaque[ataque]=(porAtaque[ataque] or 0)+n end,naArena=function(p,c) return ((p:GetPivot().Position-c:GetAttribute("ArenaCentro"))*V(1,0,1)).Magnitude<c:GetAttribute("ArenaRaio") end} end
 local E=require(Cli:FindFirstChild("Efeitos")) for _,n in {"EfeitosFogo","EfeitosTrovao","EfeitosRaio","EfeitosChefes","EfeitosTenryu"} do require(Cli:FindFirstChild(n)) end
 local NOME={DragaoSopro="sopro",DragaoRasante="rasante",DragaoMeteoro="meteoros",DragaoCerco="cerco",DragaoChifres="chifres",DragaoRelogio="relogio"}
 Rem.Efeito._p.FireAllClients=function(_,n,x) conta[n]=(conta[n] or 0)+1 if NOME[n] then ataque=NOME[n] end E.tocar(n,x) end
-pasta("Aviso",Rem) Rem.Aviso._p.FireAllClients=function(_,t) table.insert(avisos,string.format("%.1f %s",agora,t)) end
+pasta("Aviso",Rem) Players._p.GetPlayerFromCharacter=function(_,p) return if p==per2 then eu else nil end Rem.Aviso._p.FireClient=function(_,_,t) table.insert(avisos,string.format("%.1f %s",agora,t)) end
 local C=require(Hz:FindFirstChild("Config")).Tenryu
 local dr=workspace:FindFirstChild("Tenryu")
 require(Srv:FindFirstChild("Tenryu")).iniciar() 

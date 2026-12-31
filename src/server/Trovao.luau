@@ -10,7 +10,7 @@ local Fogo = require(script.Parent.Fogo)
 local Efeito = ReplicatedStorage.Remotes.Efeito
 local C = Config.Trovao
 
-type Uso = { jogador: Player, personagem: Model, raiz: BasePart, origem: Vector3, alvo: Vector3, carga: number, giro: number }
+type Uso = { jogador: Player, personagem: Model, raiz: BasePart, origem: Vector3, alvo: Vector3, carga: number, giro: number, triplo: boolean? }
 
 local CIANO = Color3.fromRGB(120, 215, 255)
 local VIOLETA = Color3.fromRGB(196, 150, 255)
@@ -20,19 +20,14 @@ type Marca = { n: number, quando: number }
 local marcas: { [Player]: { [Model]: Marca } } = {}
 
 -- Cada golpe carrega o alvo. No terceiro, a carga explode.
-local gastas: { [Model]: boolean } = {}
-local function atingir(uso: Uso, modelo: Model, dano: number, conta: boolean): boolean
-	-- Sobrecarga: o primeiro golpe vale o triplo, em todos que ele pegar de uma vez.
-	if conta and uso.personagem:GetAttribute("Sobrecarregado") and Combate.podeFerir(uso.jogador, modelo) then
+-- "automatico": dano que bate sozinho (orbes, fio, nuvem...). Conta para a Descarga, mas não gasta a Sobrecarga.
+local function atingir(uso: Uso, modelo: Model, dano: number, conta: boolean, automatico: boolean?): boolean
+	-- Sobrecarga: o primeiro uso que acerta vale o triplo, em todos que ele pegar.
+	if conta and not automatico and (uso.triplo or uso.personagem:GetAttribute("Sobrecarregado")) and Combate.podeFerir(uso.jogador, modelo) then
+		uso.triplo = true
+		uso.personagem:SetAttribute("Sobrecarregado", nil)
 		dano *= C.sobrecarga.vezes
 		Efeito:FireAllClients("SobrecargaGolpe", { quem = modelo })
-		if not gastas[uso.personagem] then
-			gastas[uso.personagem] = true
-			task.defer(function()
-				gastas[uso.personagem] = nil
-				uso.personagem:SetAttribute("Sobrecarregado", nil)
-			end)
-		end
 	end
 	if not Combate.ferir(uso.jogador, modelo, dano, CIANO) then
 		return false
@@ -153,7 +148,7 @@ function Trovao.CampoEstatico(uso: Uso)
 			local pegos: { Model } = {}
 			for _, modelo in Combate.alvosNoRaio(chao, d.raio) do
 				-- Um choque a cada três conta para a Descarga.
-				if atingir(uso, modelo, d.dano, vez % 3 == 1) then
+				if atingir(uso, modelo, d.dano, vez % 3 == 1, true) then
 					modelo:SetAttribute("EstaticoAte", os.clock() + d.lento)
 					table.insert(pegos, modelo)
 				end
@@ -193,7 +188,7 @@ function Trovao.GaiolaDeRaios(uso: Uso)
 			for _, modelo in Combate.alvosNoRaio(chao, d.raio + 4) do
 				local fora = (centro(modelo) - chao) * Vector3.new(1, 0, 1)
 				local largura = if modelo:GetAttribute("Chefe") then 4 else 1.8
-				if math.abs(fora.Magnitude - d.raio) < largura and os.clock() >= (livreEm[modelo] or 0) and atingir(uso, modelo, d.danoDaGrade, true) then
+				if math.abs(fora.Magnitude - d.raio) < largura and os.clock() >= (livreEm[modelo] or 0) and atingir(uso, modelo, d.danoDaGrade, true, true) then
 					livreEm[modelo] = os.clock() + d.intervaloDaGrade
 					modelo:SetAttribute("EstaticoAte", os.clock() + 1.2)
 					local lado = if fora.Magnitude > 0.1 then fora.Unit else Vector3.xAxis
@@ -202,7 +197,7 @@ function Trovao.GaiolaDeRaios(uso: Uso)
 			end
 		end
 		for _, modelo in Combate.alvosNoRaio(chao, d.raio) do
-			atingir(uso, modelo, d.danoFinal, true)
+			atingir(uso, modelo, d.danoFinal, true, true)
 		end
 	end)
 end
@@ -307,7 +302,7 @@ function Trovao.NuvemDeTempestade(uso: Uso)
 		local contou = false
 		local function cair(onde: Vector3, raio: number, dano: number)
 			for _, modelo in Combate.alvosNoRaio(onde, raio) do
-				if atingir(uso, modelo, dano, true) then
+				if atingir(uso, modelo, dano, true, true) then
 					modelo:SetAttribute("EstaticoAte", os.clock() + 0.8)
 					if not contou then
 						contou = true
@@ -542,7 +537,7 @@ function Trovao.AneisDeRaio(uso: Uso)
 		end
 		task.wait(d.paralisa / (d.pulsos + 1))
 		if alvo.Parent then
-			atingir(uso, alvo, d.danoFinal, true)
+			atingir(uso, alvo, d.danoFinal, true, true)
 		end
 	end)
 end
@@ -632,7 +627,7 @@ function Trovao.RupturaDoTrovao(uso: Uso)
 							end
 						end
 					end
-					if perto and atingir(uso, modelo, d.danoDaFenda, true) then
+					if perto and atingir(uso, modelo, d.danoDaFenda, true, true) then
 						livreEm[modelo] = agora + d.intervalo
 						Combate.derrubar(modelo, d.derruba)
 						Efeito:FireAllClients("Tropeco", { quem = modelo, ponto = Vector3.new(p.X, chao.Y, p.Z) })
@@ -675,7 +670,7 @@ local function esticar(uso: Uso, ate: Vector3)
 		while os.clock() < fim do
 			for _, modelo in Combate.alvosNoRaio((a + b) / 2, (b - a).Magnitude / 2 + 8) do
 				local folga = if modelo:GetAttribute("Chefe") then 4 else 1
-				if os.clock() >= (livreEm[modelo] or 0) and noChaoAte(centro(modelo), a, b) < d.largura + folga and atingir(uso, modelo, d.dano, true) then
+				if os.clock() >= (livreEm[modelo] or 0) and noChaoAte(centro(modelo), a, b) < d.largura + folga and atingir(uso, modelo, d.dano, true, true) then
 					livreEm[modelo] = os.clock() + d.intervalo
 					Combate.paralisar(modelo, d.paralisa)
 					Efeito:FireAllClients("FioChoque", { a = a, b = b, quem = modelo })
@@ -761,7 +756,7 @@ function Trovao.OrbesEletricas(uso: Uso)
 		local fim = os.clock() + d.duracao
 		while os.clock() < fim and uso.raiz.Parent and uso.personagem:GetAttribute("OrbesVez") == vez do
 			for _, modelo in Combate.alvosNoRaio(uso.raiz.Position, d.raio + d.alcance) do
-				if os.clock() >= (livreEm[modelo] or 0) and atingir(uso, modelo, d.dano, true) then
+				if os.clock() >= (livreEm[modelo] or 0) and atingir(uso, modelo, d.dano, true, true) then
 					livreEm[modelo] = os.clock() + d.intervalo
 					Efeito:FireAllClients("OrbeChoque", { quem = uso.personagem, alvo = modelo })
 					if not contou then

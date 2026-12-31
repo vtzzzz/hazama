@@ -24,9 +24,6 @@
     "Efeito": {
      "$className": "RemoteEvent"
     },
-    "TrocarKit": {
-     "$className": "RemoteEvent"
-    },
     "Esquivar": {
      "$className": "RemoteEvent"
     },

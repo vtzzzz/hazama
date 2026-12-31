@@ -333,6 +333,9 @@ local esquivaLivreEm = 0
 local fimDaEsquiva = 0
 local direcaoDaEsquiva = Vector3.zAxis
 local velocidade = 0
+-- No gelo, o corpo demora a acelerar, a parar e a virar. Maior = escorrega menos.
+local ADERENCIA = 3
+local deslize = Vector3.zero
 
 local function meuCorpo(): (Model?, Humanoid?, BasePart?)
 	local personagem = eu.Character
@@ -410,10 +413,16 @@ local function mover(dt: number)
 	if personagem:GetAttribute("FuriaAtiva") then
 		alvo *= Config.Trovao.furia.velocidade
 	end
+	local desliza = personagem:GetAttribute("Deslizando") == true
+	if desliza then
+		alvo *= Config.Gelo.trilha.velocidade
+	end
 	if personagem:GetAttribute("Lento") then
+		desliza = false
 		alvo = C.lento
 	end
 	if personagem:GetAttribute("PuxandoSol") then
+		desliza = false
 		alvo = 0
 	end
 	-- Arranca do zero e chega na velocidade aos poucos.
@@ -431,9 +440,16 @@ local function mover(dt: number)
 		local k = (fimDaEsquiva - agora) / C.esquiva.duracao
 		local h = direcaoDaEsquiva * C.esquiva.velocidade * (0.35 + 0.65 * k)
 		raiz.AssemblyLinearVelocity = Vector3.new(h.X, math.min(v.Y, 0), h.Z)
+		deslize = h
 		return
 	end
 	local noAr = humanoide.FloorMaterial == Enum.Material.Air
+	if desliza and not noAr and not raiz:FindFirstChildOfClass("LinearVelocity") then
+		deslize = deslize:Lerp(humanoide.MoveDirection * humanoide.WalkSpeed, 1 - math.exp(-ADERENCIA * dt))
+		raiz.AssemblyLinearVelocity = Vector3.new(deslize.X, v.Y, deslize.Z)
+	else
+		deslize = Vector3.new(v.X, 0, v.Z)
+	end
 	if not noAr then
 		puloUsado = false
 	elseif v.Y < 0 and not voando and not raiz:FindFirstChildOfClass("LinearVelocity") then

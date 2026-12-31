@@ -213,9 +213,9 @@ local function nevoa(vezes: number)
 	acao("Uivo")
 	task.wait(0.7)
 	efeito("Nevoa", { ponto = C.centro, raio = C.raioDaArena, tempo = 0.8 + vezes * (C.nevoa.aviso + 0.8) })
-	avisar("Koda sumiu na névoa. Siga a luz!")
 	for _ = 1, vezes do
 		modelo:SetAttribute("Oculto", true)
+		modelo:SetAttribute("Frio", 0) -- os cristais mostrariam onde ele está
 		modelo:SetAttribute("Vulneravel", false)
 		task.wait(0.4)
 		if interrompido() then

@@ -25,13 +25,11 @@ function Chefe.novo(nome: string, C: Dados)
 	local humanoide = Instance.new("Humanoid")
 	local escala = 1
 	local sorteio = Random.new()
+	modelo:SetAttribute("ArenaCentro", C.centro)
+	modelo:SetAttribute("ArenaRaio", C.raioDaArena + 8)
 
 	local function efeito(qual: string, dados: any)
 		Remotes.Efeito:FireAllClients(qual, dados)
-	end
-
-	local function avisar(texto: string, tempo: number?)
-		Remotes.Aviso:FireAllClients(texto, tempo or 3)
 	end
 
 	local function acao(qual: string)
@@ -67,11 +65,21 @@ function Chefe.novo(nome: string, C: Dados)
 		for _, jogador in Players:GetPlayers() do
 			local personagem = jogador.Character
 			local vida = personagem and personagem:FindFirstChildOfClass("Humanoid")
-			if personagem and vida and vida.Health > 0 and plano(personagem:GetPivot().Position - C.centro).Magnitude < C.raioDaArena + 8 then
+			if personagem and vida and vida.Health > 0 and Combate.naArena(personagem, modelo) then
 				table.insert(lista, personagem)
 			end
 		end
 		return lista
+	end
+
+	-- Só quem está na arena deste chefe vê as falas dele.
+	local function avisar(texto: string, tempo: number?)
+		for _, personagem in jogadoresNaArena() do
+			local jogador = Players:GetPlayerFromCharacter(personagem)
+			if jogador then
+				Remotes.Aviso:FireClient(jogador, texto, tempo or 3)
+			end
+		end
 	end
 
 	local function escolherAlvo(): Model?
@@ -94,9 +102,10 @@ function Chefe.novo(nome: string, C: Dados)
 		return math.min(corrente, estatico)
 	end
 
-	-- Quem está bem alto escapa dos golpes que passam pelo chão.
+	-- Quem está bem alto escapa dos golpes que passam pelo chão. Em pé na Muralha Glacial não vale.
 	local function noAlto(personagem: Model): boolean
-		return personagem:GetPivot().Position.Y - C.centro.Y > 3 + Config.AsasDeBrasa.alturaSegura
+		local onde = personagem:GetPivot().Position
+		return onde.Y - C.centro.Y > 3 + Config.AsasDeBrasa.alturaSegura and not Combate.muralhaEntre(onde, onde - Vector3.new(0, 6, 0))
 	end
 
 	local function ferirPerto(centro: Vector3, raio: number, dano: number, jaFeridos: { Model }?)
@@ -120,6 +129,13 @@ function Chefe.novo(nome: string, C: Dados)
 			andou += passo
 			local antes = plano(raiz.Position)
 			local depois = limitar(antes + direcao * passo)
+			local noAr = Vector3.new(0, raiz.Position.Y, 0)
+			local muralha = Combate.muralhaEntre(antes + noAr, depois + noAr)
+			if muralha then
+				Combate.ferirMuralha(muralha, dano)
+				efeito("Tremor", { ponto = antes + Vector3.new(0, 0.3, 0), forca = 0.6 })
+				return true
+			end
 			colocar(depois, direcao)
 			ferirPerto(depois, largura / 2 * escala + 1.5, dano, feridos)
 			if (depois - antes).Magnitude < passo * 0.3 then
@@ -257,6 +273,7 @@ function Chefe.novo(nome: string, C: Dados)
 			modelo:SetAttribute("ParalisadoAte", 0)
 			modelo:SetAttribute("ImuneAParalisiaAte", 0)
 			modelo:SetAttribute("ExpostoAte", 0)
+			modelo:SetAttribute("Frio", 0)
 			humanoide.Health = humanoide.MaxHealth
 			if voo then
 				voo.voltar()
@@ -269,11 +286,21 @@ function Chefe.novo(nome: string, C: Dados)
 			convite.Enabled = true
 		end
 
+		-- Mais gente na arena, mais vida, na mesma porcentagem. Não diminui se alguém sai.
+		local function acompanharGrupo(quantos: number)
+			local total = C.vida * (1 + C.vidaPorJogadorExtra * (quantos - 1))
+			if total > humanoide.MaxHealth then
+				local parte = humanoide.Health / humanoide.MaxHealth
+				humanoide.MaxHealth = total
+				humanoide.Health = total * parte
+			end
+		end
+
 		local function lutar()
 			convite.Enabled = false
-			local quantos = math.max(1, #jogadoresNaArena())
-			humanoide.MaxHealth = C.vida * (1 + C.vidaPorJogadorExtra * (quantos - 1))
-			humanoide.Health = humanoide.MaxHealth
+			humanoide.MaxHealth = C.vida
+			humanoide.Health = C.vida
+			acompanharGrupo(#jogadoresNaArena())
 			modelo:SetAttribute("Lutando", true)
 			avisar(C.titulo)
 			if voo then
@@ -286,13 +313,27 @@ function Chefe.novo(nome: string, C: Dados)
 			modelo:SetAttribute("Vulneravel", true)
 
 			local contador = 0
+			local lutaram: { [Player]: boolean } = {}
 			while not interrompido() do
 				if #jogadoresNaArena() == 0 then
 					task.wait(2.5)
 					if #jogadoresNaArena() == 0 then
-						avisar(nome .. " venceu desta vez. Tente de novo.")
+						-- A arena está vazia: o recado vai para quem lutou e caiu ou fugiu.
+						for jogador in lutaram do
+							if jogador.Parent then
+								Remotes.Aviso:FireClient(jogador, nome .. " venceu desta vez. Tente de novo.", 3)
+							end
+						end
 						voltarAoInicio()
 						return
+					end
+				end
+				local presentes = jogadoresNaArena()
+				acompanharGrupo(#presentes)
+				for _, personagem in presentes do
+					local jogador = Players:GetPlayerFromCharacter(personagem)
+					if jogador then
+						lutaram[jogador] = true
 					end
 				end
 				if modelo:GetAttribute("Fase") == 1 and humanoide.Health <= humanoide.MaxHealth / 2 then

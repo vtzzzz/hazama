@@ -20,6 +20,7 @@ local Poses = require(script.Parent:WaitForChild("Poses"))
 require(script.Parent:WaitForChild("EfeitosTrovao"))
 require(script.Parent:WaitForChild("EfeitosRaio"))
 require(script.Parent:WaitForChild("EfeitosEletricos"))
+require(script.Parent:WaitForChild("EfeitosGelo"))
 require(script.Parent:WaitForChild("EfeitosChefes"))
 require(script.Parent:WaitForChild("EfeitosTenryu"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -28,7 +29,7 @@ local function remoto(nome: string): RemoteEvent
 	return Remotes:WaitForChild(nome) :: RemoteEvent
 end
 local Conjurar, Recarga, NumeroDeDano = remoto("Conjurar"), remoto("Recarga"), remoto("NumeroDeDano")
-local Aviso, Efeito, TrocarKit = remoto("Aviso"), remoto("Efeito"), remoto("TrocarKit")
+local Aviso, Efeito = remoto("Aviso"), remoto("Efeito")
 
 local jogador = Players.LocalPlayer
 local chefes: { Model } = { workspace:WaitForChild("Koda") :: Model, workspace:WaitForChild("Iron") :: Model, workspace:WaitForChild("Kira") :: Model, workspace:WaitForChild("Tenryu") :: Model }
@@ -64,6 +65,11 @@ local function filtroDaMira(): RaycastParams
 		if outro.Character then
 			table.insert(ignorar, outro.Character)
 		end
+	end
+	-- Os tiros dos jogadores atravessam a Muralha Glacial.
+	local muralhas = workspace:FindFirstChild("Muralhas")
+	if muralhas then
+		table.insert(ignorar, muralhas)
 	end
 	local filtro = RaycastParams.new()
 	filtro.FilterType = Enum.RaycastFilterType.Exclude
@@ -126,6 +132,15 @@ local function acharAlvo(alcance: number): Model?
 	return melhor
 end
 
+-- Tiros que levam tempo para chegar e por isso miram à frente do alvo.
+local VELOCIDADE_DO_TIRO: { [string]: number } = {
+	Centelha = Config.Centelha.velocidade,
+	BolaDeFogo = Config.BolaDeFogo.velocidade,
+	LancasEletricas = Config.Trovao.lancas.velocidade,
+	LascaDeGelo = Config.Gelo.lasca.velocidade,
+	EstacaDeGelo = Config.Gelo.estaca.velocidade,
+}
+
 -- Para onde a habilidade vai. Tiros compensam o movimento do alvo.
 local function mirar(id: string): Vector3
 	local habilidade = Config.Habilidades[id]
@@ -135,8 +150,8 @@ local function mirar(id: string): Vector3
 		if alvo then
 			local onde = alvo:GetPivot().Position
 			local dados = ultimasPosicoes[alvo]
-			local velocidade = if id == "Centelha" then Config.Centelha.velocidade elseif id == "BolaDeFogo" then Config.BolaDeFogo.velocidade else 0
-			if dados and velocidade > 0 then
+			local velocidade = VELOCIDADE_DO_TIRO[id]
+			if dados and velocidade then
 				onde += dados.velocidade * math.min(0.6, (onde - origem).Magnitude / velocidade)
 			end
 			return onde
@@ -178,20 +193,28 @@ local function pedir(id: string, carga: number?, giro: number?)
 	Conjurar:FireServer(id, mirar(id), carga or 0, virar)
 end
 
+-- Vem do servidor pouco depois da entrada. Até lá, o jogador não tem kit nem tiro.
+local function minhaMagia(): string?
+	return jogador:GetAttribute("Magia") :: string?
+end
+
 local function kit(): { string }
+	if not minhaMagia() then
+		return {}
+	end
 	local _, lista = Config.lerKit(jogador)
 	return lista
 end
 
-local function basico(): string
-	local magia = Config.lerKit(jogador)
-	return Config.Magias[magia].basico
+local function basico(): string?
+	local magia = minhaMagia()
+	return if magia then Config.Magias[magia].basico else nil
 end
 
 local recargas: { [string]: { fim: number, total: number } } = {}
 local avisar: (string, number?) -> ()
 
--- Asas, Fênix, Passos e Lanças fazem outra coisa no segundo toque.
+-- Estas habilidades fazem outra coisa no segundo toque.
 local SEGUNDO: { [string]: { ativo: string, dica: string } } = {
 	BolaDeFogo = { ativo = "BolaNoAr", dica = "Explodir" },
 	FioCondutor = { ativo = "FioAberto", dica = "Ligar o fio" },
@@ -199,6 +222,7 @@ local SEGUNDO: { [string]: { ativo: string, dica: string } } = {
 	EscudoDaFenix = { ativo = "FenixAtiva", dica = "Explodir" },
 	PassosRelampago = { ativo = "Passos", dica = "Avançar" },
 	LancasEletricas = { ativo = "Lancas", dica = "Arremessar" },
+	CoroaDeInverno = { ativo = "CoroaAtiva", dica = "Disparar" },
 }
 local function noSegundo(id: string): boolean
 	local personagem = jogador.Character
@@ -233,6 +257,11 @@ end
 
 -- Habilidade que está sendo segurada: mira de área ou carga.
 local segurando: { id: string, desde: number, cheia: boolean, espaco: number }? = nil
+-- Paredes: a prévia é um retângulo que gira com o botão direito.
+local PAREDES: { [string]: Vector3 } = {
+	MuroDeChamas = Config.MuroDeChamas.tamanho,
+	MuralhaGlacial = Config.Gelo.muralha.tamanho,
+}
 local giroDoMuro = 0
 local girando = false
 
@@ -423,9 +452,6 @@ topo.Parent = tela
 local nomeDoChefe = texto(topo, "Koda, o Guardião das Brumas", 18)
 nomeDoChefe.Size = UDim2.new(1, 0, 0, 22)
 local barraKoda, textoKoda = barra(topo, 24, 18, Color3.fromRGB(95, 200, 195))
-local dicaDoChefe = texto(topo, "", 14)
-dicaDoChefe.Position = UDim2.fromOffset(0, 45)
-dicaDoChefe.Size = UDim2.new(1, 0, 0, 20)
 
 type Botao = { sombra: Frame, tempo: TextLabel, nome: TextLabel, custo: TextLabel, fundo: TextButton, borda: UIStroke, faixa: Frame, tecla: TextLabel }
 local botoes: { Botao } = {}
@@ -514,34 +540,34 @@ for i in Config.Teclas do
 	end)
 end
 
-local function atalho(x: number, largura: number): TextButton
-	local b = Instance.new("TextButton")
-	b.Position = UDim2.new(0, x, 0, -34)
-	b.Size = UDim2.fromOffset(largura, 26)
-	b.BackgroundColor3 = Color3.fromRGB(18, 15, 22)
-	b.BackgroundTransparency = 0.3
-	b.BorderSizePixel = 0
-	b.Font = Enum.Font.GothamBold
-	b.TextColor3 = CLARO
-	b.TextSize = 13
-	b.Parent = painel
-	arredondar(b, 6)
-	return b
-end
-local abrirLivro = atalho(0, 158)
+local abrirLivro = Instance.new("TextButton")
+abrirLivro.Position = UDim2.new(0, 0, 0, -34)
+abrirLivro.Size = UDim2.fromOffset(158, 26)
+abrirLivro.BackgroundColor3 = Color3.fromRGB(18, 15, 22)
+abrirLivro.BackgroundTransparency = 0.3
+abrirLivro.BorderSizePixel = 0
+abrirLivro.Font = Enum.Font.GothamBold
+abrirLivro.TextColor3 = CLARO
+abrirLivro.TextSize = 13
 abrirLivro.Text = "B   Livro de Magias"
+abrirLivro.Parent = painel
+arredondar(abrirLivro, 6)
 abrirLivro.Activated:Connect(function()
 	Livro.alternar()
 end)
-local trocar = atalho(166, 104)
-trocar.Activated:Connect(function()
-	TrocarKit:FireServer()
-end)
+-- A magia do jogador: só informa, não é botão. Fica vazia até o Despertar.
+local nomeDaMagia = texto(painel, "", 13)
+nomeDaMagia.Position = UDim2.new(0, 170, 0, -34)
+nomeDaMagia.Size = UDim2.fromOffset(200, 26)
+nomeDaMagia.TextXAlignment = Enum.TextXAlignment.Left
 
 local function mostrarKit()
 	cancelar()
-	local magia = Config.lerKit(jogador)
-	trocar.Text = "T   " .. Textos.Paginas[magia].nome
+	local magia = minhaMagia()
+	if magia then
+		nomeDaMagia.Text = "Magia: " .. Textos.Paginas[magia].nome
+		nomeDaMagia.TextColor3 = Config.CorDoElemento[magia]
+	end
 	for i, id in kit() do
 		local habilidade = Config.Habilidades[id]
 		local botao = botoes[i]
@@ -715,8 +741,6 @@ UserInputService.InputBegan:Connect(function(entrada, jaUsada)
 		cancelar()
 		atirando = false
 		Livro.alternar()
-	elseif entrada.KeyCode == Config.TeclaDoKit then
-		TrocarKit:FireServer()
 	else
 		local i = table.find(Config.Teclas, entrada.KeyCode)
 		if i then
@@ -731,7 +755,7 @@ UserInputService.InputEnded:Connect(function(entrada)
 		Movimento.correr(false)
 	elseif entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.KeyCode == Enum.KeyCode.ButtonR2 then
 		atirando = false
-	elseif entrada.UserInputType == Enum.UserInputType.MouseButton2 then
+	elseif entrada.UserInputType == Enum.UserInputType.MouseButton2 or entrada.UserInputType == Enum.UserInputType.Touch then
 		girando = false
 	else
 		local i = table.find(Config.Teclas, entrada.KeyCode)
@@ -822,12 +846,12 @@ RunService.RenderStepped:Connect(function(dt)
 			local raiz = minhaRaiz()
 			local frente = if raiz then (ponto - raiz.Position) * Vector3.new(1, 0, 1) else Vector3.zAxis
 			local olhar = if frente.Magnitude > 0.5 then frente.Unit else Vector3.zAxis
-			-- Segurar o botão direito gira o muro.
-			local muro = atual.id == "MuroDeChamas"
+			-- Segurar o botão direito gira a parede.
+			local muro = PAREDES[atual.id]
 			if muro and girando then
 				giroDoMuro = (giroDoMuro + math.rad(Config.MuroDeChamas.giroPorSegundo) * dt) % (2 * math.pi)
 			end
-			Efeitos.mostrarPrevia(CFrame.lookAlong(ponto, olhar) * CFrame.Angles(0, if muro then giroDoMuro else 0, 0), habilidade.raio or 10, if muro then Config.MuroDeChamas.tamanho else nil, pronta(atual.id))
+			Efeitos.mostrarPrevia(CFrame.lookAlong(ponto, olhar) * CFrame.Angles(0, if muro then giroDoMuro else 0, 0), habilidade.raio or 10, muro, pronta(atual.id))
 		else
 			local carga = math.min(1, (agora - atual.desde) / Config.BolaDeFogo.tempoDeCarga)
 			cargaNaTela.Visible = carga > 0.15
@@ -871,6 +895,21 @@ if UserInputService.TouchEnabled then
 	rolar.Text = "Esquiva"
 	rolar.Parent = tela
 	rolar.Activated:Connect(Movimento.esquivar)
+	-- Faz o papel do botão direito: só aparece com uma parede na mão.
+	local girar = rolar:Clone()
+	girar.Position = UDim2.new(1, -212, 1, -140)
+	girar.Text = "Girar"
+	girar.Visible = false
+	girar.Parent = tela
+	girar.InputBegan:Connect(function(entrada)
+		if entrada.UserInputType == Enum.UserInputType.Touch then
+			girando = true
+		end
+	end)
+	RunService.RenderStepped:Connect(function()
+		local atual = segurando
+		girar.Visible = atual ~= nil and PAREDES[atual.id] ~= nil
+	end)
 	fogo.InputBegan:Connect(function(entrada)
 		if entrada.UserInputType == Enum.UserInputType.Touch then
 			atirando = true
@@ -885,8 +924,8 @@ end
 
 task.spawn(function()
 	while true do
-		if atirando and not Livro.aberto() and not segurando and vivo() and not puxandoSol() then
-			local id = basico()
+		local id = basico()
+		if id and atirando and not Livro.aberto() and not segurando and vivo() and not puxandoSol() then
 			pedir(id)
 			abertura = math.min(12, abertura + 5)
 			task.wait(Config.Habilidades[id].recarga)
@@ -1016,9 +1055,6 @@ RunService.RenderStepped:Connect(function()
 	if emLuta then
 		nomeDoChefe.Text = (emLuta:GetAttribute("Titulo") :: string?) or emLuta.Name
 		local comArmadura = emLuta:GetAttribute("Armadura") ~= nil
-		local exposto = emLuta:GetAttribute("Exposto") == true
-		dicaDoChefe.Text = if emLuta.Name == "Tenryu" and emLuta:GetAttribute("Acao") == "Cansado" then "CABEÇA NO CHÃO: +15% de dano, ataque agora!" elseif not comArmadura then "" elseif exposto then "CORAÇÃO EXPOSTO: +50% de dano!" else "Armadura fechada: metade do dano. Faça a investida dele acertar um pilar."
-		dicaDoChefe.TextColor3 = if exposto then Color3.fromRGB(255, 205, 90) else Color3.fromRGB(225, 220, 215)
 		barraKoda.BackgroundColor3 = if comArmadura then Color3.fromRGB(235, 130, 60) elseif emLuta.Name == "Kira" then Color3.fromRGB(120, 176, 255) elseif emLuta.Name == "Tenryu" then Color3.fromRGB(226, 62, 40) else Color3.fromRGB(95, 200, 195)
 	end
 	if vidaKoda and topo.Visible then

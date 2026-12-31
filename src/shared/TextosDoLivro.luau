@@ -11,6 +11,7 @@ local Textos = {}
 Textos.Paginas = {
 	Fogo = { nome = "Fogo", origem = "Legado de Shinden, a força da natureza que mais assusta e mais aquece.", passiva = "Quase todo golpe deixa o alvo queimando por alguns segundos." },
 	Trovao = { nome = "Trovão", origem = "Legado de Shinden, a sua maior afinidade.", passiva = "Três golpes no mesmo alvo soltam uma Descarga extra." },
+	Gelo = { nome = "Gelo", origem = "Legado de Shinden, a força que faz tudo parar.", passiva = "Cada golpe acumula Frio. Com o Frio cheio, o alvo congela por um instante." },
 } :: { [string]: Pagina }
 
 local function n(valor: number): string
@@ -22,6 +23,7 @@ end
 
 local C = Config
 local T = Config.Trovao
+local G = Config.Gelo
 Textos.Fichas = {
 	Centelha = { comoUsar = "Segure o clique para atirar sem parar. A cada quatro tiros, sai um forte que deixa queimando.", combina = "Preenche o tempo entre as habilidades e mantém o combo vivo.", numeros = { { "Dano", n(C.Centelha.dano) }, { "Quarto tiro", n(C.Centelha.danoForte) } } },
 	BolaDeFogo = { comoUsar = "Segure até a barra encher e solte. Com a bola no ar, aperte de novo para explodi-la perto do alvo, mesmo sem acertar em cheio.", combina = "Atire através do Muro de Chamas para ganhar força.", numeros = { { "Dano", n(C.BolaDeFogo.dano) .. " a " .. n(C.BolaDeFogo.danoCheio) }, { "Explosão", n(C.BolaDeFogo.area) .. " a " .. n(C.BolaDeFogo.areaCheia) .. " studs" }, { "Chão em brasa", n(C.BolaDeFogo.brasa.duracao) .. " s" } } },
@@ -45,13 +47,22 @@ Textos.Fichas = {
 	RupturaDoTrovao = { comoUsar = "Segure para marcar o chão e solte. O raio cai, e as fendas continuam abertas por alguns segundos.", combina = "Prenda os inimigos em cima das fendas, ou empurre a luta para lá.", numeros = { { "Impacto", n(T.ruptura.dano) }, { "Cada queda", n(T.ruptura.danoDaFenda) }, { "Fendas", n(T.ruptura.duracao) .. " s" } } },
 	FioCondutor = { comoUsar = "Segure para escolher o primeiro ponto e solte. Mire no segundo lugar e aperte de novo. Sem o segundo toque, o fio se prende aos seus pés.", combina = "Estique o fio na frente de um chefe que investe, ou empurre inimigos contra ele.", numeros = { { "Dano por choque", n(T.fio.dano) }, { "Duração", n(T.fio.duracao) .. " s" }, { "Comprimento", "até " .. n(T.fio.alcance) } } },
 	InversaoDePolaridade = { comoUsar = "O primeiro uso empurra. O seguinte puxa. O nome no painel mostra qual é a vez. Chefes não saem do lugar, só travam por um instante.", combina = "Puxe todos e solte as Orbes, ou empurre para cima do Fio.", numeros = { { "Dano", n(T.polaridade.dano) }, { "Alcance", n(T.polaridade.raio) .. " studs" } } },
-	Sobrecarga = { comoUsar = "Aperte e acerte logo um golpe forte. Você perde vida por três segundos, acerte ou não.", combina = "Lança, Raio em Cadeia ou Polaridade: o triplo vale para todos os atingidos por aquele golpe.", numeros = { { "Próximo golpe", "x" .. n(T.sobrecarga.vezes) }, { "Você perde", n(T.sobrecarga.danoProprio * T.sobrecarga.tempoDoDano / T.sobrecarga.intervalo) .. " de vida" } } },
+	Sobrecarga = { comoUsar = "Aperte e acerte logo um golpe seu. Orbes, Fio e Nuvem não gastam a carga. Você perde vida por três segundos, acerte ou não.", combina = "No Raio em Cadeia, o triplo vale em todos os saltos. Lança e Polaridade triplicam em todos que atingirem.", numeros = { { "Próximo golpe", "x" .. n(T.sobrecarga.vezes) }, { "Você perde", n(T.sobrecarga.danoProprio * T.sobrecarga.tempoDoDano / T.sobrecarga.intervalo) .. " de vida" } } },
 	OrbesEletricas = { comoUsar = "Aperte e vá para perto dos inimigos. As orbes giram sozinhas e acertam quem encostar.", combina = "Polaridade em modo puxar traz todos para dentro das orbes.", numeros = { { "Dano por choque", n(T.orbes.dano) }, { "Orbes", n(T.orbes.quantos) }, { "Duração", n(T.orbes.duracao) .. " s" } } },
 	RaioEmCadeia = { comoUsar = "Mire em um inimigo: o raio salta para os que estiverem por perto, cada vez mais fraco.", combina = "Junte o grupo com a Polaridade em modo puxar.", numeros = { { "Dano", n(T.cadeia.dano) }, { "Alvos", "até " .. n(T.cadeia.pulos) }, { "Por salto", "-" .. n((1 - T.cadeia.queda) * 100) .. "%" } } },
 	CampoEstatico = { comoUsar = "Segure para escolher o lugar. Quem ficar dentro leva choques e anda devagar.", combina = "A Sentença do Trovão causa mais dano em quem está no campo.", numeros = { { "Dano por choque", n(T.campo.dano) }, { "Duração", n(T.campo.duracao) .. " s" } } },
 	GaiolaDeRaios = { comoUsar = "Segure para escolher o lugar. Quem tocar na grade leva choque, e no fim ela se fecha.", combina = "Boa contra inimigos que correm muito.", numeros = { { "Entrada", n(T.gaiola.dano) }, { "Grade", n(T.gaiola.danoDaGrade) }, { "Fechamento", n(T.gaiola.danoFinal) } } },
 	PassoDoTrovao = { comoUsar = "Você teleporta na direção em que está andando e fere quem estiver no caminho.", combina = "Atravesse um golpe do boss: por um instante você não leva dano.", numeros = { { "Dano", n(T.passo.dano) }, { "Distância", n(T.passo.distancia) .. " studs" } } },
 	SentencaDoTrovao = { comoUsar = "Segure para marcar o chão e solte. O raio cai depois de um instante.", combina = "Coloque o Campo Estático antes.", numeros = { { "Dano", n(T.sentenca.dano) }, { "No campo", pct(T.sentenca.bonusEstatico) } } },
+	LascaDeGelo = { comoUsar = "Segure o clique para atirar sem parar. Insista no mesmo alvo: sem levar golpe por " .. n(G.frio.memoria) .. " segundos, ele perde o Frio.", combina = "Completa o Frio que as outras habilidades começaram.", numeros = { { "Dano", n(G.lasca.dano) }, { "Frio para congelar", n(G.frio.maximo) }, { "Congelado", n(G.frio.congela) .. " s" } } },
+	EstacaDeGelo = { comoUsar = "Espere os inimigos se alinharem, mire e aperte. A estaca fura todos da linha e só para no cenário.", combina = "Quem está lento no Chão Congelado é mais fácil de acertar.", numeros = { { "Dano", n(G.estaca.dano) }, { "Frio", "+" .. n(G.estaca.frio) } } },
+	NevascaCurta = { comoUsar = "Chegue perto, mire e aperte. O sopro acerta várias vezes quem ficar no leque à sua frente.", combina = "O sopro inteiro quase congela o alvo. Termine com a Lasca ou a Estaca.", numeros = { { "Dano total", n(G.nevasca.dano * G.nevasca.golpes) }, { "Frio total", "+" .. n(G.nevasca.frio * G.nevasca.golpes) }, { "Alcance", n(G.nevasca.alcance) .. " studs" } } },
+	ChaoCongelado = { comoUsar = "Segure para escolher o lugar e solte. Quem ficar no gelo anda devagar, leva dano e acumula Frio.", combina = "Inimigos lentos demoram a sair: solte a Nevasca ou a Estaca enquanto isso.", numeros = { { "Dano por golpe", n(G.chao.dano) }, { "Duração", n(G.chao.duracao) .. " s" }, { "Área", n(G.chao.raio) .. " studs" } } },
+	MuralhaGlacial = { comoUsar = "Segure para escolher o lugar, gire com o botão direito e solte. Atrás dela, os golpes acertam o gelo no seu lugar.", combina = "Seus tiros atravessam a muralha: fique atrás e use a Estaca.", numeros = { { "Vida", n(G.muralha.vida) }, { "Duração", n(G.muralha.duracao) .. " s" }, { "Dano ao nascer", n(G.muralha.dano) } } },
+	TrilhaDeGelo = { comoUsar = "Mire para onde quer ir e aperte. Na pista você corre mais, mas demora a parar e a virar.", combina = "Inimigos em cima da pista levam dano e Frio. Atravesse o grupo e termine com a Nevasca.", numeros = { { "Velocidade", pct(G.trilha.velocidade - 1) }, { "Duração", n(G.trilha.duracao) .. " s" }, { "Dano por golpe", n(G.trilha.dano) } } },
+	ArmaduraDeGeada = { comoUsar = "Aperte antes de levar o golpe. Enquanto durar, você recebe menos dano e quem bater em você acumula Frio.", combina = "Dá tempo de chegar perto e usar a Nevasca Curta ou o Zero Absoluto.", numeros = { { "Dano recebido", "-" .. n(G.armadura.reducao * 100) .. "%" }, { "Frio em quem bate", "+" .. n(G.armadura.frio) }, { "Duração", n(G.armadura.duracao) .. " s" } } },
+	CoroaDeInverno = { comoUsar = "O primeiro toque cria as lanças. O segundo dispara todas na mira. Se o tempo acabar, elas saem sozinhas para a frente.", combina = "Congele o alvo antes: parado, ele recebe todas.", numeros = { { "Dano por lança", n(G.coroa.dano) }, { "Lanças", n(G.coroa.lancas) }, { "Esperam", n(G.coroa.duracao) .. " s" } } },
+	ZeroAbsoluto = { comoUsar = "Entre no meio dos inimigos e aperte. O gelo estoura um instante depois, no lugar onde você estiver, e enche o Frio de todos.", combina = "Chegue pela Trilha de Gelo e use a Armadura de Geada para aguentar a carga.", numeros = { { "Dano", n(G.zero.dano) }, { "Carga", n(G.zero.espera) .. " s" }, { "Área", n(G.zero.raio) .. " studs" } } },
 } :: { [string]: Ficha }
 
 -- Magias que já têm desenho no documento, mas ainda não foram programadas.
@@ -71,20 +82,6 @@ Textos.Futuras = {
 		{ "Véu de Chuva", "Proteção", false, "Cura leve e contínua em área." },
 		{ "Escudo de Água", "Proteção", false, "Protege um aliado e empurra inimigos quando estoura." },
 		{ "Ventre do Oceano", "Proteção", true, "Cúpula que absorve dano e cura com parte dele." },
-	} },
-	{ nome = "Gelo", origem = "legado de Shinden.", passiva = "cada golpe acumula Frio; com o acúmulo cheio, o alvo congela por um instante.", habilidades = {
-		{ "Estaca de Gelo", "Dano", false, "Projétil que atravessa inimigos." },
-		{ "Nevasca Curta", "Dano", false, "Cone de gelo de perto, com muito acúmulo de Frio." },
-		{ "Coroa de Inverno", "Dano", true, "Lanças de gelo giram em volta de você e disparam juntas." },
-		{ "Chão Congelado", "Controle", false, "Piso liso que deixa inimigos lentos." },
-		{ "Muralha Glacial", "Controle", false, "Parede sólida que bloqueia caminho e projéteis." },
-		{ "Zero Absoluto", "Controle", true, "Congela a área em volta depois de uma breve carga." },
-		{ "Trilha de Gelo", "Suporte", false, "Pista em que você e aliados deslizam." },
-		{ "Lâmina Fria", "Suporte", false, "Os ataques dos aliados passam a acumular Frio." },
-		{ "Silêncio Branco", "Suporte", true, "Inimigos na área atacam mais devagar." },
-		{ "Armadura de Geada", "Proteção", false, "Reduz o dano recebido e esfria quem bate." },
-		{ "Casulo", "Proteção", false, "Um aliado fica imóvel e protegido enquanto se cura." },
-		{ "Fortaleza de Gelo", "Proteção", true, "Ergue um forte que protege o grupo por alguns segundos." },
 	} },
 	{ nome = "Vento", origem = "legado de Shinden.", passiva = "mover-se carrega o Vento; com a carga cheia, a próxima habilidade alcança mais longe.", habilidades = {
 		{ "Foice de Ar", "Dano", false, "Lâmina que vai e volta." },

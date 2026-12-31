@@ -30,9 +30,16 @@ local pedidos={}
 local W:any={}; W.WaitForChild=function(s,n) if n=="MontarKit" then return {FireServer=function(_,m,k) print("PEDIDO "..m.." "..table.concat(k,",").." "..tostring(Config.kitValido(m,k))) end} elseif n=="Config" or n=="TextosDoLivro" then return n end return W end
 local game:any={GetService=function(_,n) if n=="Players" then return {LocalPlayer=jog} elseif n=="TweenService" then return {Create=function(_,o,_,f) return {Play=function() for k,v in f do o[k]=v end end} end} end return W end}
 local require:any=function(n) return if n=="Config" then Config else Textos end
-local L:any=(function() '''+liv.replace('return Livro\n','Livro.t=function(m,h) magiaAberta=m; escolhida=h; desenhar() end; Livro.e=equipar; return Livro\n')+''' end)()
-local tela=novo("ScreenGui"); L.iniciar(tela,function(m) print("AVISO "..m) end); L.alternar(); L.t("'''+magia+'''",'''+(f'"{hab}"' if hab else 'nil')+''')
-'''+('L.e("AsasDeBrasa",2); L.e("BolaDeFogo",3); L.e("SolCaido",5); L.e("SolCaido",1); L.e("CorrentesArdentes",5)\n' if hab else '')+'''
+local L:any=(function() '''+liv.replace('return Livro\n','Livro.t=function(m,h) magiaAberta=m; escolhida=h; desenhar() end; return Livro\n')+''' end)()
+local tela=novo("ScreenGui"); L.iniciar(tela,function(m) print("AVISO "..m) end); L.alternar()
+local function botoes(o,l) if o._p._clique then table.insert(l,o._p._clique) end for _,x in rawget(o,"_f") do botoes(x,l) end return l end
+-- Aperta todos os botoes da pagina, em cada habilidade da magia.
+local dados=Config.Magias["'''+magia+'''"]
+if dados then for _,h in {dados.basico,unpack(dados.habilidades)} do
+ local i=1 while true do L.t("'''+magia+'''",h) local b=botoes(tela,{})[i] if not b then break end b() i+=1 end
+end end
+if not L.aberto() then L.alternar() end
+L.t("'''+magia+'''",'''+(f'"{hab}"' if hab else 'nil')+''')
 local function esc(x) return '"'..string.gsub(string.gsub(x,"\\\\","\\\\\\\\"),'"','\\\\"')..'"' end
 local function js(v):string local t=typeof(v); if t=="table" then if v._c then return "0" end local o={} if #v>0 then for _,x in v do table.insert(o,js(x)) end return "["..table.concat(o,",").."]" end for k,x in v do table.insert(o,esc(k)..":"..js(x)) end return "{"..table.concat(o,",").."}" elseif t=="string" then return esc(v) elseif t=="function" then return "1" else return tostring(v) end end
 local function arv(o):string local f={} for _,x in rawget(o,"_f") do table.insert(f,arv(x)) end return '{"c":"'..o._c..'","p":'..js(rawget(o,"_p"))..',"f":['..table.concat(f,",").."]}" end
@@ -40,7 +47,10 @@ print("ARVORE"..arv(tela))
 ''')
     o=subprocess.run([RAIZ+'/ferramentas/bin/luau',TMP+'/l.luau'],capture_output=True,text=True);out=o.stdout
     if 'ARVORE' not in out: print(out[-1500:],o.stderr[-1500:]);sys.exit()
-    a,b=out.split('ARVORE');print(a);return json.loads(b.strip())
+    a,b=out.split('ARVORE');pedidos=[l for l in a.splitlines() if l.startswith('PEDIDO')]
+    # So a pagina da propria magia manda pedido, e todo pedido e um kit valido dela.
+    assert bool(pedidos)==(magia==kitmagia) and all(l.startswith('PEDIDO '+magia+' ') and l.endswith(' true') for l in pedidos),(magia,kitmagia,pedidos)
+    print(magia,'vista por',kitmagia,'-',len(pedidos),'pedidos');return json.loads(b.strip())
 import glob
 F=lambda n:[x for x in glob.glob('/usr/share/fonts/**/*.ttf',recursive=True) if n in x]
 reg=(F('Montserrat-Medium')+F('LiberationSans-Regular')+F('DejaVuSans.ttf'))[0];bold=(F('Montserrat-Bold')+F('LiberationSans-Bold')+F('DejaVuSans-Bold'))[0];ser=(F('EBGaramond')+F('LiberationSerif-Bold')+F('DejaVuSerif'))[0]
@@ -75,6 +85,6 @@ def desenha(d,im,n,x,y,w,h,tr):
             lw=d.textlength(l,font=ft);d.text((X+(W-lw)/2 if cen else X+W-lw if p.get('TextXAlignment')=='Right' else X+ox,yy),l,font=ft,fill=cor);yy+=lh
     for c in sorted(n['f'],key=lambda c:c['p'].get('ZIndex',1)): desenha(d,im,c,X,Y,W,H,0)
 ims=[]
-for m,h in(('Fogo','BolaDeFogo'),('Trovao','InversaoDePolaridade'),('Gelo',None)):
-    im=Image.new('RGB',(1180,700));desenha(ImageDraw.Draw(im),im,rodar(m,h,m if h else 'Fogo'),0,0,1180,700,0);ims.append(im)
-o=Image.new('RGB',(1180,2100));[o.paste(i,(0,700*k)) for k,i in enumerate(ims)];o.save(RAIZ+'/Livro de Magias previa.png');print('CORTADOS',avisos)
+for m,h,dono in(('Fogo','BolaDeFogo','Fogo'),('Gelo','MuralhaGlacial','Gelo'),('Trovao','InversaoDePolaridade','Fogo'),('Vento',None,'Fogo')):
+    im=Image.new('RGB',(1180,700));desenha(ImageDraw.Draw(im),im,rodar(m,h,dono),0,0,1180,700,0);ims.append(im)
+o=Image.new('RGB',(1180,700*len(ims)));[o.paste(i,(0,700*k)) for k,i in enumerate(ims)];o.save(RAIZ+'/Livro de Magias previa.png');print('CORTADOS',avisos)

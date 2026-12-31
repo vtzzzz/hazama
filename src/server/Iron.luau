@@ -47,7 +47,6 @@ local function atordoar()
 	modelo:SetAttribute("Exposto", true)
 	acao("Tonto")
 	efeito("Exposto", { chefe = modelo, tempo = C.tonto })
-	avisar("O coração de ferro está exposto! Ataque agora!", 2.5)
 	local fim = os.clock() + C.tonto
 	while os.clock() < fim and not interrompido() do
 		task.wait(0.05)
@@ -150,7 +149,6 @@ local function pisao(aneis: number)
 	local p = C.pisao
 	acao("Empinar")
 	efeito("AvisoCirculo", { ponto = chao(raiz.Position), raio = p.raio, tempo = p.aviso })
-	avisar("Pule as ondas!", 1.4)
 	task.wait(p.aviso)
 	if interrompido() then
 		return

@@ -1,17 +1,22 @@
 --!strict
--- Dano, escudo, queimadura e combo. Só o servidor decide quem se machuca.
+-- Dano, escudo, queimadura, frio e combo. Só o servidor decide quem se machuca.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Hazama.Config)
 local NumeroDeDano = ReplicatedStorage.Remotes.NumeroDeDano
+local Efeito = ReplicatedStorage.Remotes.Efeito
 
 local Combate = {}
+
+-- Pasta das Muralhas Glaciais, criada pelo módulo de Gelo.
+Combate.muralhas = nil :: Folder?
 
 type EstadoDoCombo = { ultimaHabilidade: string, expiraEm: number }
 local combos: { [Player]: EstadoDoCombo } = {}
 local queimando: { [Model]: { autor: Player, ate: number } } = {}
+local esfriados: { [Model]: number } = {} -- quando cada alvo levou o último golpe frio
 
 -- Sobe do pedaço atingido até o personagem ou boneco dono dele.
 function Combate.dono(parte: Instance): (Model?, Humanoid?)
@@ -26,6 +31,16 @@ function Combate.dono(parte: Instance): (Model?, Humanoid?)
 	return nil, nil
 end
 
+-- Uma conta só para os dois lados: quem está fora da arena não apanha do chefe nem bate nele.
+function Combate.naArena(personagem: Model, chefe: Model): boolean
+	local centro = chefe:GetAttribute("ArenaCentro") :: Vector3?
+	if not centro then
+		return true
+	end
+	local fora = (personagem:GetPivot().Position - centro) * Vector3.new(1, 0, 1)
+	return fora.Magnitude < (chefe:GetAttribute("ArenaRaio") :: number)
+end
+
 function Combate.podeFerir(autor: Player, alvo: Model): boolean
 	if alvo == autor.Character then
 		return false
@@ -33,7 +48,11 @@ function Combate.podeFerir(autor: Player, alvo: Model): boolean
 	if Players:GetPlayerFromCharacter(alvo) then
 		return Config.PvP
 	end
-	return alvo:GetAttribute("Boneco") == true or alvo:GetAttribute("Vulneravel") == true
+	if alvo:GetAttribute("Boneco") == true then
+		return true
+	end
+	local personagem = autor.Character
+	return alvo:GetAttribute("Vulneravel") == true and personagem ~= nil and Combate.naArena(personagem, alvo)
 end
 
 function Combate.alvosNoRaio(centro: Vector3, raio: number): { Model }
@@ -115,6 +134,27 @@ function Combate.paralisar(alvo: Model, tempo: number): number
 	end
 	alvo:SetAttribute("PresoAte", math.max((alvo:GetAttribute("PresoAte") :: number?) or 0, agora + tempo))
 	return tempo
+end
+
+-- Acumula Frio. Cheio, congela; o chefe imune fica no máximo e congela no golpe seguinte à imunidade.
+function Combate.esfriar(autor: Player, alvo: Model, quanto: number): boolean
+	if not Combate.podeFerir(autor, alvo) then
+		return false
+	end
+	local d = Config.Gelo.frio
+	local agora = os.clock()
+	local antes = if agora - (esfriados[alvo] or -math.huge) <= d.memoria then (alvo:GetAttribute("Frio") :: number?) or 0 else 0
+	local n = math.min(d.maximo, antes + quanto)
+	esfriados[alvo] = agora
+	local imune = alvo:GetAttribute("Chefe") and ((alvo:GetAttribute("ImuneAParalisiaAte") :: number?) or 0) > agora
+	if n >= d.maximo and not imune then
+		alvo:SetAttribute("Frio", 0)
+		Efeito:FireAllClients("Congela", { quem = alvo, tempo = Combate.paralisar(alvo, d.congela) })
+	else
+		alvo:SetAttribute("Frio", n)
+		Efeito:FireAllClients("Frio", { quem = alvo, n = n, maximo = d.maximo })
+	end
+	return true
 end
 
 -- Empurra ou puxa. Bonecos deslizam e voltam ao lugar; chefes só travam por um instante.
@@ -232,6 +272,27 @@ function Combate.apagarFogo(alvo: Model)
 	queimando[alvo] = nil
 end
 
+-- A Muralha Glacial que está no caminho entre dois pontos.
+function Combate.muralhaEntre(de: Vector3, ate: Vector3): Instance?
+	local muralhas = Combate.muralhas
+	if not muralhas then
+		return nil
+	end
+	local filtro = RaycastParams.new()
+	filtro.FilterType = Enum.RaycastFilterType.Include
+	filtro.FilterDescendantsInstances = { muralhas }
+	local achado = workspace:Raycast(de, ate - de, filtro)
+	return if achado then achado.Instance else nil
+end
+
+function Combate.ferirMuralha(parte: Instance, dano: number)
+	local vida = ((parte:GetAttribute("Vida") :: number?) or 0) - dano
+	parte:SetAttribute("Vida", vida)
+	if vida <= 0 then
+		parte:Destroy()
+	end
+end
+
 -- Dano que um inimigo causa a um jogador. O escudo absorve primeiro.
 function Combate.ferirJogador(personagem: Model, dano: number, agressor: Model?)
 	local humanoide = personagem:FindFirstChildOfClass("Humanoid")
@@ -244,6 +305,17 @@ function Combate.ferirJogador(personagem: Model, dano: number, agressor: Model?)
 	end
 	if agressor and ((agressor:GetAttribute("AcorrentadoAte") :: number?) or 0) > os.clock() then
 		dano *= 1 - Config.CorrentesArdentes.fraqueza
+	end
+	local muralha = if agressor and Combate.muralhas then Combate.muralhaEntre(agressor:GetPivot().Position, personagem:GetPivot().Position) else nil
+	if muralha then
+		Combate.ferirMuralha(muralha, dano)
+		return
+	end
+	if ((personagem:GetAttribute("GeadaAte") :: number?) or 0) > os.clock() then
+		dano *= 1 - Config.Gelo.armadura.reducao
+		if agressor and Combate.esfriar(jogador, agressor, Config.Gelo.armadura.frio) then
+			Efeito:FireAllClients("GeadaDevolve", { quem = agressor })
+		end
 	end
 	local escudo = (personagem:GetAttribute("Escudo") :: number?) or 0
 	if escudo > 0 then
@@ -278,6 +350,12 @@ function Combate.iniciar()
 				if agora > estado.expiraEm then
 					combos[jogador] = nil
 					atualizarCombo(jogador, 0)
+				end
+			end
+			for alvo, quando in esfriados do
+				if agora - quando > Config.Gelo.frio.memoria or not alvo.Parent then
+					esfriados[alvo] = nil
+					alvo:SetAttribute("Frio", nil)
 				end
 			end
 		end

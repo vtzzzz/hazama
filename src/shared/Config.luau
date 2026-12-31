@@ -85,6 +85,21 @@ Config.Trovao = {
 	paralisiaNoChefe = { parte = 0.4, maximo = 0.9, imune = 5 },
 }
 
+-- Magia de Gelo. Cada golpe acumula Frio; com o acúmulo cheio, o alvo congela.
+Config.Gelo = {
+	frio = { maximo = 6, memoria = 6, congela = 1.6 },
+	lasca = { dano = 7, velocidade = 170, raio = 1.1 },
+	estaca = { dano = 24, velocidade = 150, raio = 2, frio = 2 },
+	nevasca = { dano = 6, golpes = 5, intervalo = 0.2, alcance = 26, angulo = 75, frio = 1 },
+	chao = { dano = 3, intervalo = 0.6, duracao = 6, raio = 14, lento = 0.9 },
+	-- A muralha segura os golpes que viriam de trás dela, até perder a vida.
+	muralha = { tamanho = Vector3.new(26, 13, 3), vida = 90, duracao = 7, dano = 12, frio = 2 },
+	trilha = { tamanho = Vector3.new(10, 6, 46), duracao = 6, velocidade = 1.5, dano = 4, intervalo = 0.6 },
+	armadura = { reducao = 0.35, duracao = 7, frio = 2 },
+	coroa = { lancas = 7, dano = 15, raio = 4, duracao = 10, voo = 0.35, frio = 1 },
+	zero = { dano = 48, raio = 24, espera = 1.1 },
+}
+
 -- Movimento próprio, no lugar do padrão do Roblox.
 Config.Movimento = {
 	andar = 20, correr = 32, lento = 9, arranque = 9, pulo = 9, segundoPulo = 54, quedaExtra = 60,
@@ -131,12 +146,21 @@ Config.Habilidades = {
 	TeiaEletrica = { nome = "Teia Elétrica", descricao = "Uma rede de raios cai na área e imobiliza todos por 2 s.", modo = "area", mana = 22, recarga = 12, alcance = 80, raio = 12, cor = cor(150, 140, 255) },
 	RupturaDoTrovao = { nome = "Ruptura do Trovão", descricao = "SUPREMA. O raio racha o chão. Quem pisar nas fendas cai e toma dano.", modo = "area", mana = 45, recarga = 24, alcance = 85, raio = 11, cor = cor(255, 236, 140) },
 	SentencaDoTrovao = { nome = "Sentença do Trovão", descricao = "SUPREMA. Marca o chão e derruba um raio enorme. +25% em quem está no Campo Estático.", modo = "area", mana = 45, recarga = 20, alcance = 95, raio = 13, cor = cor(255, 236, 140) },
+
+	LascaDeGelo = { nome = "Lasca de Gelo", descricao = "Tiro rápido, sem mana. Acumula Frio.", modo = "direto", mana = 0, recarga = 0.3, alcance = 125, cor = cor(168, 222, 255) },
+	EstacaDeGelo = { nome = "Estaca de Gelo", descricao = "Estaca que atravessa todos os inimigos da linha.", modo = "direto", mana = 12, recarga = 2.5, alcance = 130, cor = cor(130, 200, 255) },
+	NevascaCurta = { nome = "Nevasca Curta", descricao = "Sopro de neve de perto. Acumula Frio muito rápido.", modo = "direto", mana = 18, recarga = 7, alcance = 26, cor = cor(210, 238, 255) },
+	ChaoCongelado = { nome = "Chão Congelado", descricao = "O piso vira gelo liso: inimigos ficam lentos e acumulam Frio.", modo = "area", mana = 18, recarga = 9, alcance = 80, raio = 14, cor = cor(110, 190, 240) },
+	MuralhaGlacial = { nome = "Muralha Glacial", descricao = "Parede de gelo que segura golpes até quebrar. Botão direito gira.", modo = "area", mana = 20, recarga = 12, alcance = 50, raio = 13, cor = cor(90, 160, 235) },
+	TrilhaDeGelo = { nome = "Trilha de Gelo", descricao = "Pista à sua frente: você e aliados deslizam mais rápido por ela.", modo = "direto", mana = 12, recarga = 10, alcance = 0, cor = cor(180, 230, 250) },
+	ArmaduraDeGeada = { nome = "Armadura de Geada", descricao = "Você recebe -35% de dano por 7 s, e quem bate em você acumula Frio.", modo = "direto", mana = 18, recarga = 14, alcance = 0, cor = cor(150, 200, 230) },
+	CoroaDeInverno = { nome = "Coroa de Inverno", descricao = "SUPREMA. Sete lanças giram em volta de você. Aperte de novo para disparar todas na mira.", modo = "direto", mana = 45, recarga = 20, alcance = 110, cor = cor(200, 235, 255) },
+	ZeroAbsoluto = { nome = "Zero Absoluto", descricao = "SUPREMA. Depois de uma breve carga, congela tudo em volta de você.", modo = "direto", mana = 45, recarga = 24, alcance = 0, raio = 24, cor = cor(235, 248, 255) },
 } :: { [string]: Habilidade }
 
 Config.Teclas = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five }
 -- Nenhuma habilidade faz som por enquanto. Troque para true para ouvir de novo.
 Config.SomDosEfeitos = false
-Config.TeclaDoKit = Enum.KeyCode.T
 
 -- Papel de cada habilidade no livro; "S" marca as supremas (espaço 5).
 local fichas: { [string]: { string } } = {
@@ -147,6 +171,8 @@ local fichas: { [string]: { string } } = {
 	CampoEstatico = { "Controle" }, GaiolaDeRaios = { "Controle" }, FeraDoTrovao = { "Transformação" }, ArcoEletrico = { "Dano" }, RaioPerseguidor = { "Controle" },
 	PassosRelampago = { "Mobilidade" }, AneisDeRaio = { "Controle" }, TeiaEletrica = { "Controle" }, RupturaDoTrovao = { "Dano", "S" },
 	PassoDoTrovao = { "Mobilidade" }, SentencaDoTrovao = { "Dano", "S" },
+	LascaDeGelo = { "Básico" }, EstacaDeGelo = { "Dano" }, NevascaCurta = { "Dano" }, ChaoCongelado = { "Controle" }, MuralhaGlacial = { "Proteção" },
+	TrilhaDeGelo = { "Mobilidade" }, ArmaduraDeGeada = { "Proteção" }, CoroaDeInverno = { "Dano", "S" }, ZeroAbsoluto = { "Controle", "S" },
 }
 for id, ficha in fichas do
 	local h = Config.Habilidades[id]
@@ -172,11 +198,20 @@ Config.Magias = {
 		habilidades = { "LancasEletricas", "RaioEmCadeia", "FioCondutor", "InversaoDePolaridade", "Sobrecarga", "OrbesEletricas", "NuvemDeTempestade" },
 		inicial = { "LancasEletricas", "FioCondutor", "InversaoDePolaridade", "OrbesEletricas", "NuvemDeTempestade" },
 	},
+	Gelo = {
+		basico = "LascaDeGelo",
+		habilidades = { "EstacaDeGelo", "NevascaCurta", "ChaoCongelado", "MuralhaGlacial", "TrilhaDeGelo", "ArmaduraDeGeada", "CoroaDeInverno", "ZeroAbsoluto" },
+		inicial = { "EstacaDeGelo", "NevascaCurta", "ChaoCongelado", "MuralhaGlacial", "CoroaDeInverno" },
+	},
 } :: { [string]: Magia }
-Config.OrdemDasMagias = { "Fogo", "Trovao" }
+Config.OrdemDasMagias = { "Fogo", "Trovao", "Gelo" }
+-- O Despertar sorteia uma magia por jogador, para sempre. Pesos do documento do jogo.
+Config.PesoDaMagia = { Fogo = 16, Trovao = 8, Gelo = 8 } :: { [string]: number }
+-- Só no Studio: escreva "Fogo", "Trovao" ou "Gelo" para testar sem depender do sorteio.
+Config.MagiaDeTeste = nil :: string?
 Config.TeclaDoLivro = Enum.KeyCode.B
 
-Config.CorDoElemento = { Fogo = cor(255, 170, 80), Trovao = cor(120, 215, 255) } :: { [string]: Color3 }
+Config.CorDoElemento = { Fogo = cor(255, 170, 80), Trovao = cor(120, 215, 255), Gelo = cor(168, 222, 255) } :: { [string]: Color3 }
 
 Config.Boneco = { vida = 200, voltarACurarDepoisDe = 4 }
 Config.Lancador = { dano = 12, intervalo = 3, alcance = 34, velocidade = 45 }

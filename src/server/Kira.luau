@@ -128,7 +128,6 @@ local function luar(raios: number)
 	local inicio = sorteio:NextNumber(0, 2 * math.pi)
 	local giro = l.giro * (if sorteio:NextNumber() < 0.5 then 1 else -1)
 	efeito("Luar", { ponto = centro, raios = raios, inicio = inicio, giro = giro, aviso = l.aviso, duracao = l.duracao, alcance = l.alcance, largura = l.largura })
-	avisar("Ande com a luz da lua!", 1.8)
 	task.wait(l.aviso)
 	local tempo = 0
 	local livreEm: { [Model]: number } = {}
@@ -174,6 +173,8 @@ local function criarReflexo(onde: CFrame): Model
 	vida.Parent = copia
 	copia:SetAttribute("Reflexo", true)
 	copia:SetAttribute("Vulneravel", true)
+	copia:SetAttribute("ArenaCentro", modelo:GetAttribute("ArenaCentro"))
+	copia:SetAttribute("ArenaRaio", modelo:GetAttribute("ArenaRaio"))
 	copia.Parent = pasta
 	return copia
 end
@@ -188,6 +189,7 @@ local function espelhos(copias: number)
 	acao("Uivo")
 	efeito("Nevoa", { ponto = C.centro, raio = 30, tempo = 0.6 })
 	modelo:SetAttribute("Oculto", true)
+	modelo:SetAttribute("Frio", 0) -- os cristais entregariam a verdadeira
 	modelo:SetAttribute("Vulneravel", false)
 	task.wait(0.6)
 	if interrompido() then
@@ -213,7 +215,6 @@ local function espelhos(copias: number)
 	modelo:SetAttribute("Oculto", false)
 	modelo:SetAttribute("Vulneravel", true)
 	efeito("Espelhos", { reflexos = reflexos, chefe = modelo, tempo = e.tempo, escala = B.escala() })
-	avisar("Só a verdadeira tem sombra!", 2.5)
 
 	local vida = modelo:FindFirstChildOfClass("Humanoid") :: Humanoid
 	-- Espera a queimadura antiga passar da conta: só vale golpe forte.
@@ -239,7 +240,6 @@ local function espelhos(copias: number)
 		return
 	end
 	if descoberta then
-		avisar("Você achou a Kira! Ela está tonta.", 2)
 		modelo:SetAttribute("ExpostoAte", os.clock() + e.tonta)
 		acao("Tonto")
 		task.wait(e.tonta)

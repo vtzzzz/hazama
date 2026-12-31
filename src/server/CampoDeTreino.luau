@@ -127,6 +127,8 @@ local function fazerAtirar(modelo: Model)
 						local atingido = Combate.dono(achado.Instance)
 						if atingido then
 							Combate.ferirJogador(atingido, Config.Lancador.dano, modelo)
+						elseif achado.Instance.Parent == Combate.muralhas then
+							Combate.ferirMuralha(achado.Instance, Config.Lancador.dano)
 						end
 					end
 					if achado or andou > Config.Lancador.alcance + 20 then
