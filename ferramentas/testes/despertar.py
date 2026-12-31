@@ -13,7 +13,7 @@ function loja.UpdateAsync(_,k,f) if demora>0 then task.wait(demora) end if falha
 local servicos=game._p.GetService game._p.GetService=function(s,n) if n=="DataStoreService" then return {GetDataStore=function() return loja end} end return servicos(s,n) end
 local estudio=false RunService.IsStudio=function() return estudio end
 local warn=function() end
-'''+mod('Config','shared/Config')+srv+mod('Principal','server/Principal.server')+'''
+'''+mod('Config','shared/Config')+mod('Chao','shared/Chao')+srv+mod('Principal','server/Principal.server')+'''
 local Config=require(Hz.Config) local Despertar=require(Srv.Despertar)
 -- Sorteio: cada fronteira cai na fatia certa.
 local total=0 for _,m in Config.OrdemDasMagias do total+=Config.PesoDaMagia[m] or 0 end for m in Config.PesoDaMagia do assert(Config.Magias[m] and table.find(Config.OrdemDasMagias,m),m) end

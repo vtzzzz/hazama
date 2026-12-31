@@ -114,7 +114,7 @@ local UserInputService={PreferredInput=1,JumpRequest=sinal(),InputBegan=sinal(),
 game._p.GetService=function(_,n) return ({UserInputService=UserInputService,StarterPlayer=SP,TweenService=TweenService,RunService=RunService,Debris=Debris,Lighting=Lighting,Players=Players,ReplicatedStorage=RS,ContentProvider=ContentProvider})[n] end
 local function pasta(n,p) local f=novo("Folder") f.Name=n f.Parent=p return f end
 local Hz,Rem,Mods=pasta("Hazama",RS),pasta("Remotes",RS),pasta("Modelos",RS)
-pasta("Config",Hz) pasta("TextosDoLivro",Hz)
+pasta("Config",Hz) pasta("Chao",Hz) pasta("TextosDoLivro",Hz)
 for _,n in {"Conjurar","Esquivar","Efeito"} do pasta(n,Rem) end
 local Cli=pasta("Cliente",game) for _,n in {"Efeitos","EfeitosFogo","EfeitosTrovao","EfeitosRaio","Malhas","EfeitosEletricos","EfeitosTenryu","AurasDosChefes","AnimarTenryu","Vfx","Varinha","Movimento","Poses","EfeitosChefes","Poses"} do pasta(n,Cli) end
 local script=pasta("Script",Cli)

@@ -14,7 +14,7 @@ local C = Config.Tenryu
 local dragao = workspace:WaitForChild("Tenryu") :: Model
 
 local function caminho(a: number): Vector3
-	return Vector3.new(62 * math.cos(a), 74 + 9 * math.sin(2 * a) + 3 * math.sin(5 * a), -20 + 62 * math.sin(a))
+	return C.centro + Vector3.new(62 * math.cos(a), 74 + 9 * math.sin(2 * a) + 3 * math.sin(5 * a), 62 * math.sin(a))
 end
 
 local function caixa(nome: string, tamanho: Vector3, pai: Instance): Part

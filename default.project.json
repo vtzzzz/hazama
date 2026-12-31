@@ -29,6 +29,9 @@
     },
     "MontarKit": {
      "$className": "RemoteEvent"
+    },
+    "Viajar": {
+     "$className": "RemoteEvent"
     }
    },
    "Modelos": {
@@ -131,52 +134,6 @@
   },
   "Workspace": {
    "$className": "Workspace",
-   "Chao": {
-    "$className": "Part",
-    "$properties": {
-     "Anchored": true,
-     "Size": [
-      520,
-      2,
-      520
-     ],
-     "Position": [
-      0,
-      -1,
-      0
-     ],
-     "Material": "Grass",
-     "Color": [
-      0.42,
-      0.55,
-      0.4
-     ]
-    }
-   },
-   "Inicio": {
-    "$className": "SpawnLocation",
-    "$properties": {
-     "Anchored": true,
-     "Size": [
-      14,
-      1,
-      14
-     ],
-     "Position": [
-      0,
-      0.5,
-      44
-     ],
-     "Material": "Slate",
-     "Color": [
-      0.45,
-      0.43,
-      0.5
-     ],
-     "Neutral": true,
-     "Duration": 0
-    }
-   },
    "Arena": {
     "$path": "src/mundo/Arena.model.json"
    },
@@ -203,6 +160,54 @@
    },
    "Tenryu": {
     "$path": "src/mundo/Tenryu.model.json"
+   },
+   "Mundo": {
+    "$className": "Folder",
+    "Aokiri": {
+     "$path": "src/mundo/regioes/Aokiri.model.json"
+    },
+    "Shizume": {
+     "$path": "src/mundo/regioes/Shizume.model.json"
+    },
+    "Mizukage": {
+     "$path": "src/mundo/regioes/Mizukage.model.json"
+    },
+    "Raiko": {
+     "$path": "src/mundo/regioes/Raiko.model.json"
+    },
+    "Kurai": {
+     "$path": "src/mundo/regioes/Kurai.model.json"
+    },
+    "Hikari": {
+     "$path": "src/mundo/regioes/Hikari.model.json"
+    },
+    "Origem": {
+     "$path": "src/mundo/regioes/Origem.model.json"
+    },
+    "ProvaKoda": {
+     "$path": "src/mundo/regioes/ProvaKoda.model.json"
+    },
+    "ProvaKira": {
+     "$path": "src/mundo/regioes/ProvaKira.model.json"
+    },
+    "ProvaIron": {
+     "$path": "src/mundo/regioes/ProvaIron.model.json"
+    },
+    "Caminhos": {
+     "$path": "src/mundo/regioes/Caminhos.model.json"
+    }
+   },
+   "Terrain": {
+    "$className": "Terrain",
+    "$properties": {
+     "Decoration": true
+    }
+   }
+  },
+  "ServerStorage": {
+   "$className": "ServerStorage",
+   "Terreno": {
+    "$path": "src/terreno"
    }
   }
  }

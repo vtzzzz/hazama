@@ -20,7 +20,7 @@ local convite
 local velho=Instance.new
 Instance={new=function(c,p) local o=velho(c,p) if c=="ProximityPrompt" then o._p.Triggered=sinal() convite=o end return o end}
 local eu=novo("Player") eu.Parent=Players Players._p.LocalPlayer=eu local per2=novo("Model") per2.Parent=workspace local hum=novo("Humanoid") hum._p.Health=100 hum.Parent=per2 eu._p.Character=per2
-local onde=V(0,3,185) met.GetPivot=(function(v) return function(o) if o==per2 then return CFrame.new(onde) end return v(o) end end)(met.GetPivot)
+local onde=V(2,3,22) met.GetPivot=(function(v) return function(o) if o==per2 then return CFrame.new(onde) end return v(o) end end)(met.GetPivot)
 Players._p.GetPlayers=function() return {eu} end
 local danos,porAtaque,conta,avisos={}, {}, {}, {}
 local ataque="?"
@@ -47,7 +47,7 @@ diz("relogios",conta.DragaoRelogio or 0,"despertar",conta.DragaoDesperta)
 for k,v in porAtaque do diz(" dano de",k,v) end for k,v in conta do diz("  efeito",k,v) end
 dr:SetAttribute("Vencido",true) dr:SetAttribute("Lutando",true) assert(anda(25,function() return dr:GetAttribute("Acao")=="Derrotado" end),"derrota") diz("derrotado, altura",string.format("%.1f",R.Position.Y))
 assert(anda(12,function() return convite.Enabled and not dr:GetAttribute("Lutando") end),"reinicio") assert(h.Health==h.MaxHealth) anda(7) diz("voltou a voar, altura",math.floor(R.Position.Y))
-convite.Triggered:Fire() anda(9) ANDA=false onde=V(0,3,0) assert(anda(40,function() return not dr:GetAttribute("Lutando") end),"fugiu") diz("jogador saiu: luta reinicia") anda(2) onde=V(0,3,185) convite.Triggered:Fire() anda(9) assert(dr:GetAttribute("Lutando") and R.Position.Y<40,"chamar durante a volta "..R.Position.Y) diz("chamar de novo no meio da volta funciona")
+convite.Triggered:Fire() anda(9) ANDA=false onde=V(0,3,185) assert(anda(40,function() return not dr:GetAttribute("Lutando") end),"fugiu") diz("jogador saiu: luta reinicia") anda(2) onde=V(2,3,22) convite.Triggered:Fire() anda(9) assert(dr:GetAttribute("Lutando") and R.Position.Y<40,"chamar durante a volta "..R.Position.Y) diz("chamar de novo no meio da volta funciona")
 local n=0 for _,x in met.GetDescendants(workspace) do n+=1 end diz("instancias vivas",n,"particulas",#particulas)
 MOSTRA(table.concat(fala,"\\n"))
 '''

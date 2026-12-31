@@ -38,9 +38,9 @@ function Combate.dono(i) return i end
 Combate.contarAcerto=function(_,n) eventos["combo"..n]=(eventos["combo"..n] or 0)+1 end
 function Combate.queimar() end function Combate.estaQueimando() return false end function Combate.manterCombo() end
 local FogoM:any={chaoEm=function(p) return p end,semJogadores=function() end}
-local game:any={GetService=function(_,n) if n=="Players" then return {GetPlayers=function() return {} end,PlayerRemoving={Connect=function() end}} end return {Hazama={Config="c"},Remotes={Efeito={FireAllClients=function(_,n) eventos[n]=(eventos[n] or 0)+1 end}}} end}
+local game:any={GetService=function(_,n) if n=="Players" then return {GetPlayers=function() return {} end,PlayerRemoving={Connect=function() end}} end return {Hazama={Config="c",Chao="ch"},Remotes={Efeito={FireAllClients=function(_,n) eventos[n]=(eventos[n] or 0)+1 end}}} end}
 local script:any={Parent={Combate="co",Fogo="fo"}}
-local require:any=function(q) return if q=="c" then Config elseif q=="co" then Combate else FogoM end
+local require:any=function(q) return if q=="ch" then {em=function() return nil end} elseif q=="c" then Config elseif q=="co" then Combate else FogoM end
 local T:any=(function() '''+s('server/Fogo.luau')+''' end)()
 local pers:any={a={},Parent=true,hum={Health=50,MaxHealth=100},GetAttribute=function(s,k) return s.a[k] end,SetAttribute=function(s,k,v) s.a[k]=v end,FindFirstChildOfClass=function(s) return s.hum end}
 local function uso(x,z):any return {jogador="j",personagem=pers,raiz={Position=V(0,0,0),CFrame={LookVector=V(0,0,-1)}},origem=V(0,0,-1),alvo=V(x,0,z),carga=0,giro=0} end
