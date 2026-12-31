@@ -8,37 +8,37 @@ from PIL import Image
 PASSO=4;N=113;MEIO=(N-1)*PASSO/2          # 448 studs de lado
 MATS=['Grass','LeafyGrass','Rock','Slate','Basalt','Sand','Snow','Ground','Mud','Limestone','Glacier','CrackedLava','Cobblestone','Sandstone','Pavement','Glacier']
 xs=np.linspace(-MEIO,MEIO,N);X,Z=np.meshgrid(xs,xs)          # H[linha z][coluna x]
-def ruido(sem,esc):
+def ruido(sem,esc,N=N):
     r=np.random.default_rng(sem).normal(size=(N+60,N+60));g=gaussian_filter(r,esc)[30:-30,30:-30];return g/np.abs(g).max()
 def suave(a,b,v): t=np.clip((v-a)/(b-a),0,1);return t*t*(3-2*t)
-def dist(pts):
+def dist(pts,X=X,Z=Z):
     """Distância de cada célula até uma linha de pontos."""
     d=np.full(X.shape,1e9)
     for (x0,z0),(x1,z1) in zip(pts,pts[1:]):
         dx,dz=x1-x0,z1-z0;t=np.clip(((X-x0)*dx+(Z-z0)*dz)/(dx*dx+dz*dz+1e-9),0,1);d=np.minimum(d,np.hypot(X-x0-t*dx,Z-z0-t*dz))
     return d
 class Regiao:
-    def __init__(s,nome,semente):
-        s.nome=nome;s.rng=np.random.default_rng(semente);s.L=[];s.agua=None;s.H=np.zeros((N,N));s.M=np.zeros((N,N),int);s.luzes=[];s.g='Cenario';s.livre=[];s.inicio=(0,190)
+    def __init__(s,nome,semente,n=N):
+        s.nome=nome;s.sem=semente;s.n=n;s.meio=(n-1)*PASSO/2;s.xs=np.linspace(-s.meio,s.meio,n);s.X,s.Z=np.meshgrid(s.xs,s.xs);s.rng=np.random.default_rng(semente);s.L=[];s.agua=None;s.H=np.zeros((s.n,s.n));s.M=np.zeros((s.n,s.n),int);s.luzes=[];s.g='Cenario';s.livre=[];s.inicio=(0,190)
     # --- terreno
     def ilha(s,raio=212,fundo=-46,borda=16,sem=1):
         """Corta o terreno num contorno irregular; fora dele não há chão."""
-        a=np.arctan2(Z,X);r=np.hypot(X,Z);R=raio+borda*(np.sin(a*3+sem)*.5+np.sin(a*7+sem*2)*.3)+ruido(sem+90,5)*borda*.5-borda
+        a=np.arctan2(s.Z,s.X);r=np.hypot(s.X,s.Z);R=raio+borda*(np.sin(a*3+sem)*.5+np.sin(a*7+sem*2)*.3)+ruido(sem+90,5,s.n)*borda*.5-borda
         s.fora=r>R;return R-r
-    def h(s,x,z): return float(map_coordinates(s.H,[[(z+MEIO)/PASSO],[(x+MEIO)/PASSO]],order=1,mode='nearest')[0])
+    def h(s,x,z): return float(map_coordinates(s.H,[[(z+s.meio)/PASSO],[(x+s.meio)/PASSO]],order=1,mode='nearest')[0])
     def plano(s,x,z,r,alt=None,rampa=16,mat=None):
-        alt=s.h(x,z) if alt is None else alt;d=np.hypot(X-x,Z-z);k=1-suave(r,r+rampa,d);s.H=s.H*(1-k)+alt*k
+        alt=s.h(x,z) if alt is None else alt;d=np.hypot(s.X-x,s.Z-z);k=1-suave(r,r+rampa,d);s.H=s.H*(1-k)+alt*k
         if mat is not None: s.M[d<r]=MATS.index(mat)
         s.livre.append((x,z,r+3));return alt
     def trilha(s,pts,larg=5,mat='Ground',nivela=True):
-        d=dist(pts)
+        d=dist(pts,s.X,s.Z)
         if nivela: k=1-suave(larg,larg+12,d);s.H=s.H*(1-k)+gaussian_filter(s.H,3.2)*k
         s.M[d<larg]=MATS.index(mat);s.livre+= [(x0+(x1-x0)*t,z0+(z1-z0)*t,larg+3) for (x0,z0),(x1,z1) in zip(pts,pts[1:]) for t in np.linspace(0,1,max(2,int(math.hypot(x1-x0,z1-z0)/7)))]
     def rampa(s,pts,larg=5,mat='Slate',borda=12):
         """Caminho que sobe a encosta: pontos (x,z,altura) ligados sem degrau."""
-        melhor=np.full(X.shape,1e9);alt=np.zeros(X.shape)
+        melhor=np.full(s.X.shape,1e9);alt=np.zeros(s.X.shape)
         for (x0,z0,a0),(x1,z1,a1) in zip(pts,pts[1:]):
-            dx,dz=x1-x0,z1-z0;t=np.clip(((X-x0)*dx+(Z-z0)*dz)/(dx*dx+dz*dz),0,1);d=np.hypot(X-x0-t*dx,Z-z0-t*dz);k=d<melhor;melhor=np.where(k,d,melhor);alt=np.where(k,a0+(a1-a0)*t,alt)
+            dx,dz=x1-x0,z1-z0;t=np.clip(((s.X-x0)*dx+(s.Z-z0)*dz)/(dx*dx+dz*dz),0,1);d=np.hypot(s.X-x0-t*dx,s.Z-z0-t*dz);k=d<melhor;melhor=np.where(k,d,melhor);alt=np.where(k,a0+(a1-a0)*t,alt)
         k=1-suave(larg,larg+borda,melhor);s.H=s.H*(1-k)+alt*k;s.M[melhor<larg]=MATS.index(mat);s.livre+=[(x0+(x1-x0)*t,z0+(z1-z0)*t,larg+4) for (x0,z0,_),(x1,z1,_) in zip(pts,pts[1:]) for t in np.linspace(0,1,9)]
     def mat(s,onde,nome): s.M[onde]=MATS.index(nome)
     def incl(s): gz,gx=np.gradient(s.H,PASSO);return np.hypot(gx,gz)
@@ -49,8 +49,8 @@ class Regiao:
         for _ in range(n*tent):
             if len(ps)>=n: break
             a=s.rng.uniform(0,2*math.pi);r=dentro+(raio-dentro)*math.sqrt(s.rng.uniform());x,z=r*math.cos(a),r*math.sin(a)
-            i,j=int((z+MEIO)/PASSO),int((x+MEIO)/PASSO)
-            if s.fora[i,j] or s.fora[min(N-1,i+2),j] or s.fora[max(0,i-2),j] or s.fora[i,min(N-1,j+2)] or s.fora[i,max(0,j-2)] or not s.pode(x,z,folga): continue
+            i,j=int((z+s.meio)/PASSO),int((x+s.meio)/PASSO)
+            if s.fora[i,j] or s.fora[min(s.n-1,i+2),j] or s.fora[max(0,i-2),j] or s.fora[i,min(s.n-1,j+2)] or s.fora[i,max(0,j-2)] or not s.pode(x,z,folga): continue
             y=s.h(x,z)
             if s.agua is not None and y<s.agua+.6 and cond is None: continue
             if cond and not cond(x,y,z): continue
@@ -199,7 +199,7 @@ class Regiao:
             L=math.hypot(x1-x0,z1-z0);n=max(1,int(L/cada));dx,dz=(x1-x0)/L,(z1-z0)/L;an=math.degrees(math.atan2(dx,dz))
             for k in range(n):
                 t=(k+.5)/n;x,z=x0+(x1-x0)*t,z0+(z1-z0)*t
-                if abs(x)>206 or abs(z)>206 or s.fora[int((z+MEIO)/4),int((x+MEIO)/4)]: continue
+                if abs(x)>s.meio-18 or abs(z)>s.meio-18 or s.fora[int((z+s.meio)/4),int((x+s.meio)/4)]: continue
                 for e in(-1,1):
                     if s.rng.uniform()<.72: px,pz=x+dz*e*(larg+.6),z-dx*e*(larg+.6);w=s.rng.uniform(1.4,2.6);s.b((w,s.rng.uniform(.9,1.7),w*1.3),(px,s.h(px,pz)+.2,pz),cor,eul(s.rng.uniform(-9,9),an+s.rng.uniform(-20,20),s.rng.uniform(-9,9)),mat,0,'Traco')
                 px,pz=x+dz*s.rng.uniform(-.5,.5)*larg,z-dx*s.rng.uniform(-.5,.5)*larg;s.b((s.rng.uniform(2.6,4.4),.35,s.rng.uniform(2,3)),(px,s.h(px,pz)+.08,pz),mix(cor,(255,255,255),.1),eul(0,an+s.rng.uniform(-14,14),0),mat,0,'Traco')
@@ -280,7 +280,7 @@ def _tinta(img,zb,P,Pw,C,A,op,nev,nd0,nd1,SM,SB,so,ss,sr,sombra,emi,olho):
                     img[y,x,r]=img[y,x,r]*(1-A[n])+cc*A[n]
                 if op[n]: zb[y,x]=z
 def _tri_terra(s):
-    V=np.stack([X,s.H,Z],-1);F=[];M=[]
+    V=np.stack([s.X,s.H,s.Z],-1);F=[];M=[]
     v=~s.fora;q=v[:-1,:-1]&v[1:,:-1]&v[:-1,1:]&v[1:,1:];i,j=np.nonzero(q);a,b,c,d=V[i,j],V[i,j+1],V[i+1,j+1],V[i+1,j]
     T=np.concatenate([np.stack([a,d,c],1),np.stack([a,c,b],1)]);m=np.concatenate([s.M[i,j]]*2);C=np.array([CORES[MATS[k]] for k in m],float)
     C*=(1+np.random.default_rng(3).uniform(-.05,.05,len(C)))[:,None]
@@ -297,7 +297,7 @@ class Cena:
             t=p.tam.copy();t=np.full(3,t.min()) if p.forma=='Ball' else t;q=(FO[p.forma]*t)@p.rot.T+p.pos;n=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;n*=np.where(((q.mean(1)-p.pos)*n).sum(1)<0,-1,1)[:,None]
             Ts.append(q);Ns.append(n);Cs.append(np.tile(np.array(p.cor,float),(len(q),1)));As.append(np.full(len(q),1-p.tr));Es.append(np.full(len(q),int(p.mat=='Neon')))
         if reg.agua is not None:
-            i,j=np.nonzero((reg.H[:-1,:-1]<reg.agua+2)&~reg.fora[:-1,:-1]);a=np.stack([X[i,j],np.full(len(i),reg.agua),Z[i,j]],-1);e=PASSO;T=np.concatenate([np.stack([a,a+[0,0,e],a+[e,0,e]],1),np.stack([a,a+[e,0,e],a+[e,0,0]],1)])
+            i,j=np.nonzero((reg.H[:-1,:-1]<reg.agua+2)&~reg.fora[:-1,:-1]);a=np.stack([reg.X[i,j],np.full(len(i),reg.agua),reg.Z[i,j]],-1);e=PASSO;T=np.concatenate([np.stack([a,a+[0,0,e],a+[e,0,e]],1),np.stack([a,a+[e,0,e],a+[e,0,0]],1)])
             Ts.append(T);Ns.append(np.tile([0.,1,0],(len(T),1)));Cs.append(np.tile(np.array(ceu.get('agua',(60,120,150)),float),(len(T),1)));As.append(np.full(len(T),.72));Es.append(np.zeros(len(T),int))
         s.T,s.C,s.N,s.A,s.E=[np.concatenate(v) for v in(Ts,Cs,Ns,As,Es)]
         d=un(ceu['sol']);u=un(np.cross(d,[0,0,1.]));v=np.cross(d,u);s.sr=np.stack([u,v,-d]);s.ss=1800/620;q=s.T@s.sr.T;q=np.stack([q[...,0]*s.ss+900,q[...,1]*s.ss+900,q[...,2]],-1);s.SM=np.full((1800,1800),1e9);_prof(s.SM,q[(s.A>.9)&(s.E==0)])
@@ -309,7 +309,7 @@ class Cena:
         s.pc+=np.where(s.E[:,None]==1,0,c*ex*ceu.get('lanterna',.6))
     def topo(s,k=.8):
         """Vista de cima, sem perspectiva: k pontos por stud. Devolve RGBA com fundo vazio."""
-        L=int(2*MEIO*k);T=s.T;q=np.stack([(T[...,0]+MEIO)*k,(T[...,2]+MEIO)*k,1/(3000-T[...,1])],-1);img=np.zeros((L,L,3))-1;zb=np.full((L,L),1e9);o=s.A>.6
+        L=int(2*s.r.meio*k);T=s.T;q=np.stack([(T[...,0]+s.r.meio)*k,(T[...,2]+s.r.meio)*k,1/(3000-T[...,1])],-1);img=np.zeros((L,L,3))-1;zb=np.full((L,L),1e9);o=s.A>.6
         a=(np.zeros(3),1e8,2e8,s.SM,0.,np.zeros(3),s.ss,s.sr,.5);i=np.nonzero(o)[0];_tinta(img,zb,q[i],T[i],s.pc[i],np.ones(len(i)),np.ones(len(i),bool),*a,s.E[i],np.zeros(3))
         al=(img[...,0]>=0);return np.dstack([np.clip(img,0,1)**.9*255,al*255]).astype('uint8')
     def ver(s,olho,alvo,W=960,H=540,fov=60,nevoa=None):

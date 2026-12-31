@@ -97,7 +97,7 @@ function met.Emit(e,n) for i=1,n or 16 do nascer(e) end end
 local tweens={}
 local FAC={Linear=function(x) return x end,Quad=function(x) return x*x end,Quint=function(x) return x^5 end,Cubic=function(x) return x^3 end,Sine=function(x) return 1-math.cos(x*math.pi/2) end,Back=function(x) return x*x*(2.70158*x-1.70158) end,Exponential=function(x) return x==0 and 0 or 2^(10*(x-1)) end,Elastic=function(x) return x end,Bounce=function(x) return x end,Circular=function(x) return 1-math.sqrt(1-x*x) end}
 local TweenInfo={new=function(t,s,d) return {t=t or 1,s=s and s.Name or "Quad",d=d and d.Name or "Out"} end}
-local TweenService={Create=function(_,o,i,f) return {Play=function() local de={} for k in f do de[k]=o[k] if de[k]==nil then error("tween em "..o._c.."."..k) end if not tweens[o] then tweens[o]={} end tweens[o][k]={t0=agora,i=i,de=de[k],ate=f[k]} end end,Cancel=function() end,Completed=sinal()} end}
+local TweenService={Create=function(_,o,i,f) return {Play=function() if o._c=="TextLabel" or o._c=="BillboardGui" then return end local de={} for k in f do de[k]=o[k] if de[k]==nil then error("tween em "..o._c.."."..k) end if not tweens[o] then tweens[o]={} end tweens[o][k]={t0=agora,i=i,de=de[k],ate=f[k]} end end,Cancel=function() end,Completed=sinal()} end}
 local RunService={RenderStepped=sinal(),Heartbeat=sinal(),PreSimulation=sinal(),Stepped=sinal(),BindToRenderStep=function(s,_,_,f) s.RenderStepped:Connect(f) end}
 local Debris={AddItem=function(_,o,t) if _type(o)~="table" then error("Debris sem objeto") end em(agora+(t or 10),coroutine.create(function() if not rawget(o,"_morto") then met.Destroy(o) end end)) end}
 local game=novo("DataModel") local workspace=novo("Workspace") workspace.Name="Workspace" workspace.Parent=game workspace._p.Terrain=novo("Terrain") workspace._p.Terrain.Parent=workspace
@@ -116,8 +116,9 @@ local function pasta(n,p) local f=novo("Folder") f.Name=n f.Parent=p return f en
 local Hz,Rem,Mods=pasta("Hazama",RS),pasta("Remotes",RS),pasta("Modelos",RS)
 pasta("Config",Hz) pasta("Chao",Hz) pasta("TextosDoLivro",Hz)
 for _,n in {"Conjurar","Esquivar","Efeito"} do pasta(n,Rem) end
-local Cli=pasta("Cliente",game) for _,n in {"Efeitos","EfeitosFogo","EfeitosTrovao","EfeitosRaio","Malhas","EfeitosEletricos","EfeitosTenryu","AurasDosChefes","AnimarTenryu","Vfx","Varinha","Movimento","Poses","EfeitosChefes","Poses"} do pasta(n,Cli) end
+local Cli=pasta("Cliente",game) for _,n in {"Efeitos","EfeitosFogo","EfeitosTrovao","EfeitosRaio","Malhas","EfeitosEletricos","EfeitosTenryu","AurasDosChefes","AnimarTenryu","Vfx","Varinha","Movimento","Poses","EfeitosChefes","EfeitosBichos","AnimarBichos"} do pasta(n,Cli) end
 local script=pasta("Script",Cli)
+UDim2={fromOffset=function(x,y) return {0,x,0,y} end,fromScale=function(x,y) return {x,0,y,0} end,new=function(...) return {...} end}
 local MOD,feito={}, {} local function require(m) local n=m._p.Name if feito[n]==nil then feito[n]=MOD[n]() end return feito[n] end
 local function print() end
 ------------------------------------------------------------ passo e foto

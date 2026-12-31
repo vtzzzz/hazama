@@ -1,7 +1,7 @@
 import os,sys;RAIZ=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 L=lambda p:open(RAIZ+'/'+p,encoding='utf-8').read()
 mod=lambda n,p:f'MOD["{n}"]=function() local script={{Parent=Srv}} '+L('src/'+p+'.luau').replace('--!strict','').replace('export type','type')+'\nend\n'
-srv=''.join(f'pasta("{n}",Srv) '+mod(n,'server/'+n) for n in('Combate','Despertar','Fogo','Trovao','Gelo'))+''.join(f'pasta("{n}",Srv) MOD["{n}"]=function() return {{iniciar=function() end,montar=function() end}} end\n' for n in('CampoDeTreino','Koda','Iron','Kira','Tenryu'))
+srv=''.join(f'pasta("{n}",Srv) '+mod(n,'server/'+n) for n in('Combate','Despertar','Fogo','Trovao','Gelo'))+''.join(f'pasta("{n}",Srv) MOD["{n}"]=function() return {{iniciar=function() end,montar=function() end}} end\n' for n in('Bichos','Mochila','CampoDeTreino','Koda','Iron','Kira','Tenryu'))
 open(sys.argv[1],'w',encoding='utf-8').write('local MOSTRA=print\n'+L('ferramentas/simular/motor.luau')+L('ferramentas/testes/servidor.luau')+'''
 -- DataStore de mentira: "falha" derruba o pedido antes da leitura, "demora" segura a resposta.
 local guardado,gravou,falha,demora,meio={}, 0, false, 0, nil

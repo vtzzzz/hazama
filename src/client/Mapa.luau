@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Hazama = ReplicatedStorage:WaitForChild("Hazama")
+local Bestiario = require(Hazama:WaitForChild("Bestiario"))
 local Desenho = require(Hazama:WaitForChild("MapaDoMundo"))
 local Lugares = require(Hazama:WaitForChild("Lugares"))
 local Regioes = require(Hazama:WaitForChild("Regioes"))
@@ -15,7 +16,7 @@ local Viajar = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Viajar") 
 local jogador = Players.LocalPlayer
 
 local LADO = 196 -- tamanho do mapa pequeno, em pixels
-local ZOOM = 1.15 -- pixels da tela por ponto do desenho, no mapa pequeno
+local ZOOM = 1.55 -- pixels da tela por ponto do desenho, no mapa pequeno
 local NOITE, OURO, OSSO = Color3.fromRGB(17, 14, 24), Color3.fromRGB(214, 172, 92), Color3.fromRGB(240, 230, 210)
 local PERIGO = Color3.fromRGB(226, 84, 70)
 
@@ -300,6 +301,19 @@ function Mapa.iniciar(tela: ScreenGui)
 	canto(balao, 6)
 	contorno(balao, OURO, 1, 0.4)
 
+	-- Áreas de caça, na cor do bicho, e madeiras raras.
+	for _, c in Lugares.cacas do
+		local bicho = Bestiario.bichos[c.bicho]
+		ponto(grande, c.centro, 13, bicho.cor, false)
+		area(grande, c.centro, 28, c.nome .. ": " .. bicho.nome)
+		table.insert(marcas, { peca = ponto(folha, c.centro, 11, bicho.cor, false), onde = c.centro })
+	end
+	for _, m in Lugares.madeiras do
+		local item = Bestiario.itens[m.item]
+		ponto(grande, m.onde, 6, item.cor, true)
+		area(grande, m.onde, 18, "Madeira rara: " .. item.nome)
+		table.insert(marcas, { peca = ponto(folha, m.onde, 6, item.cor, true), onde = m.onde })
+	end
 	for _, p in Lugares.pontos do
 		ponto(grande, p.onde, 9, OSSO, false)
 		area(grande, p.onde, 24, p.nome)

@@ -15,7 +15,7 @@ def mover(arq,de,para,ang,tirar=(),filtro=None):
         d['Children']=[g for g in d['Children'] if g.get('Children') or 'Properties' in g]
     json.dump(d,open(arq,'w'),ensure_ascii=False)
 # centro da arena no desenho, centro no mundo e giro. O mundo todo está em regioes/mundo.py.
-LUGAR=dict(Koda=((0,-78),(2,834),180),Iron=((135,-70),(282,662),-90),Kira=((-135,-70),(-278,662),90),Tenryu=((0,165),(2,2),0))
+LUGAR=dict(Koda=((0,-78),(2,1454),180),Iron=((135,-70),(482,1166),-90),Kira=((-135,-70),(-478,1166),90),Tenryu=((0,165),(2,2),0))
 def tudo(pasta):
     for chefe,arena in(('Koda','Arena'),('Iron','Fortaleza'),('Kira','Santuario')):
         de,para,g=LUGAR[chefe];mover(f'{pasta}/{chefe}.model.json',de,para,g);mover(f'{pasta}/{arena}.model.json',de,para,g,('Caminho',))

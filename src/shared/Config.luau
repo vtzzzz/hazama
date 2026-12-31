@@ -211,6 +211,7 @@ Config.PesoDaMagia = { Fogo = 16, Trovao = 8, Gelo = 8 } :: { [string]: number }
 Config.MagiaDeTeste = nil :: string?
 Config.TeclaDoLivro = Enum.KeyCode.B
 Config.TeclaDoMapa = Enum.KeyCode.M
+Config.TeclaDaMochila = Enum.KeyCode.I
 
 Config.CorDoElemento = { Fogo = cor(255, 170, 80), Trovao = cor(120, 215, 255), Gelo = cor(168, 222, 255) } :: { [string]: Color3 }
 
@@ -223,7 +224,7 @@ Config.Koda = {
 	tamanho = 4,
 	vida = 1500,
 	vidaPorJogadorExtra = 0.6, -- cada amigo a mais aumenta a vida em 60%
-	centro = Vector3.new(2, 0.2, 834),
+	centro = Vector3.new(2, 0.2, 1454),
 	frente = Vector3.new(0, 0, -1), -- para onde ele olha quando espera: a entrada da arena
 	raioDaArena = 46,
 	alturaDaRaiz = 4.6,
@@ -245,7 +246,7 @@ Config.Iron = {
 	tamanho = 5,
 	vida = 1700,
 	vidaPorJogadorExtra = 0.6,
-	centro = Vector3.new(282, 0.2, 662),
+	centro = Vector3.new(482, 0.2, 1166),
 	frente = Vector3.new(-1, 0, 0),
 	raioDaArena = 45,
 	alturaDaRaiz = 4.6,
@@ -268,7 +269,7 @@ Config.Kira = {
 	tamanho = 4,
 	vida = 1400,
 	vidaPorJogadorExtra = 0.6,
-	centro = Vector3.new(-278, 0.2, 662),
+	centro = Vector3.new(-478, 0.2, 1166),
 	frente = Vector3.new(1, 0, 0),
 	raioDaArena = 45,
 	alturaDaRaiz = 4.6,

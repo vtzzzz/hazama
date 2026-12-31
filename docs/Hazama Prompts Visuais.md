@@ -1,6 +1,6 @@
 # Hazama: prompts visuais
 
-Cada personagem tem dois prompts prontos para copiar: **Conceito** (só o personagem, para o modelador) e **No Roblox** (dentro do jogo, com jogadores em cena). São 212 entradas. Os prompts estão em inglês porque os geradores costumam responder melhor.
+Cada personagem tem dois prompts prontos para copiar: **Conceito** (só o personagem, para o modelador) e **No Roblox** (dentro do jogo, com jogadores em cena). São 230 entradas. Os prompts estão em inglês porque os geradores costumam responder melhor.
 
 Para pedir vistas de frente, lado e costas, acrescente no fim do Conceito: `Character turnaround sheet, front, side and back views, neutral pose.`
 
@@ -1657,4 +1657,98 @@ Environment concept art for a Roblox fantasy adventure game, wide high view with
 ### Aldeia Queimada, em Kurai
 ```
 Environment concept art for a Roblox fantasy adventure game, wide high view with two tiny mage avatars on the path for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: the charred frames of burned wooden houses on dark ground under a crimson sky, faint embers, one empty swing, dead black trees, a feeling of silence.
+```
+
+# Áreas de caça
+
+Três por região, cada uma com o seu bicho. Os prompts dos bichos estão mais acima, no bestiário.
+
+### Estrada Apagada, em Aokiri
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a misty road with crooked wooden lamp posts, torn red paper lanterns on the ground, a dark gate, one-eyed living lanterns hopping among the posts.
+```
+
+### Charco dos Sinos, em Aokiri
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a shallow green marsh with reeds and old bronze bells half sunk in the mud, bulky frogs with a bell under the chin.
+```
+
+### Casa de Chá Partida, em Aokiri
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a ruined tea house with a tilted roof, broken porcelain and low tables on the grass, angry blue and white teapots running on short legs.
+```
+
+### Clareira de Musgo, em Shizume
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a round clearing covered by soft moss mounds under giant trees, small spiky moss balls with glowing eyes.
+```
+
+### Pedreira das Presas, em Shizume
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a cracked stone quarry with fallen logs and gashes in the ground, stone boars with huge tusks.
+```
+
+### Bosque dos Esporos, em Shizume
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a grove of tall purple and teal mushrooms, drifting spores, walking mushrooms with glowing spots.
+```
+
+### Praia dos Altares, em Mizukage
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a pale beach dotted with tiny stone shrines and red gates, colorful coral, red crabs carrying a shrine on their backs.
+```
+
+### Recife das Iscas, em Mizukage
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a sandbar with coral and stalks ending in glowing orbs, dark anglerfish floating in the air.
+```
+
+### Cemitério de Âncoras, em Mizukage
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a sandbar full of old iron anchors and the ribs of a wreck, drowned armors covered in shells holding tridents.
+```
+
+### Encosta dos Chifres, em Raikō
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a rocky slope under a night storm, sparse grass, boulders, white goats with curled copper horns that spark.
+```
+
+### Jazida de Cristal, em Raikō
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a deposit of tall blue and pink crystals glowing at night, stone golems with a white core in the chest.
+```
+
+### Ninho da Tempestade, em Raikō
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: dead trees and copper lightning rods around a giant nest, blue-black ravens with electric feathers.
+```
+
+### Mata de Tinta, em Kurai
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: leafless black trees over pools of ink under a crimson sky, black wolves with white brush strokes on their fur.
+```
+
+### Cratera do Sopro, em Kurai
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a crater with glowing purple cracks spreading from the center, floating round creatures with a huge mouth and many eyes.
+```
+
+### Campo de Obsidiana, em Kurai
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a field of sharp black glass shards and red trees, obsidian scorpions with glowing orange joints.
+```
+
+### Pátio das Dobras, em Hikari
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a white stone courtyard with paper banners on golden poles, folded paper scraps in the wind, origami sentinels with halberds.
+```
+
+### Campo dos Astros, em Hikari
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a green field with broken golden rings, blue spheres and short marble columns, white lions with a golden mane and rings orbiting the body.
+```
+
+### Jardim dos Espelhos, em Hikari
+```
+Environment concept art for a Roblox fantasy adventure game, hunting ground seen from the edge with two tiny mage avatars for scale, stylized low-poly, smooth voxel-like terrain, clean flat materials, readable shapes, cinematic light, no text, no interface. Setting: a flower garden with tall gold-framed mirrors, white moths with mirror wings.
 ```

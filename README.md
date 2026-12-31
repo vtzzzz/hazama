@@ -14,7 +14,7 @@ No Output devem aparecer as mensagens "Malhas 3D de ... prontas" e "Movimento pr
 
 ## O mundo
 
-Tudo fica num lugar só: Aokiri, Shizume, Mizukage, Raikō, Kurai e Hikari em volta do Santuário da Origem, ligadas por pontes suspensas. As arenas de Koda, Kira e Iron ficam em ilhas menores, ao lado de Aokiri. O chão é criado quando o jogo abre, então no modo de edição só aparecem as construções.
+Tudo fica num lugar só: Aokiri, Shizume, Mizukage, Raikō, Kurai e Hikari em volta do Santuário da Origem, ligadas por pontes suspensas. As arenas de Koda, Kira e Iron ficam em ilhas menores, ao lado de Aokiri. Correndo, cada região leva cerca de 28 segundos para atravessar. O chão é criado quando o jogo abre, então no modo de edição só aparecem as construções.
 
 O mapa pequeno fica no canto superior esquerdo. M ou um clique nele abre o grande, e clicar no nome de um lugar viaja até lá, fora de combate.
 
@@ -27,6 +27,7 @@ O mapa pequeno fica no canto superior esquerdo. M ou um clique nele abre o grand
 | Botão esquerdo | Disparo básico |
 | B | Livro de Magias |
 | M | Mapa |
+| I | Mochila |
 | Q | Esquiva |
 | Shift | Corre |
 | Espaço duas vezes | Pulo duplo |
@@ -38,6 +39,7 @@ O mapa pequeno fica no canto superior esquerdo. M ou um clique nele abre o grand
 - O Despertar: cada jogador recebe uma magia sorteada, para sempre
 - Quatro chefes: Koda, Iron, Kira e Tenryū
 - Seis regiões, o Santuário da Origem e três ilhas de prova no mesmo mundo, com mapa
+- 18 áreas de caça, três por região, cada uma com o seu bicho; itens, madeiras raras e mochila salva
 - Livro de Magias para ler as habilidades e montar o kit
 - Movimento, varinha e efeitos próprios
 
