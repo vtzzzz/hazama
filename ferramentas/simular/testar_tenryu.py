@@ -1,5 +1,6 @@
 """Luta inteira de Tenryū, com o código do servidor e o do cliente juntos.
    python3 testar_tenryu.py"""
+import tempfile;TMP=tempfile.gettempdir()
 import os,sys,json,subprocess
 from simular import S,RZ,AQ,LU,lit,malhas_falsas
 from cenas import PALCO
@@ -54,5 +55,5 @@ if __name__=='__main__':
     dados=lit(json.load(open(f'{RZ}/src/mundo/Tenryu.model.json')))
     for anda in('false','true'):
         src='local MOSTRA=print\nlocal ANDA='+anda+'\n'+base()+PALCO.split('\n')[1 if PALCO.startswith('\n') else 0]+CORPO.replace('DADOS',dados)
-        open('/tmp/tenryu.luau','w').write(src);o=subprocess.run([LU,'/tmp/tenryu.luau'],capture_output=True,text=True)
+        open(TMP+'/tenryu.luau','w').write(src);o=subprocess.run([LU,TMP+'/tenryu.luau'],capture_output=True,text=True)
         print('--- jogador','andando' if anda=='true' else 'parado');print(o.stdout[-3500:],o.stderr[-1800:])

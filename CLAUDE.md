@@ -56,3 +56,47 @@ Com o servidor MCP do Roblox Studio ligado, confira cada mudança no jogo, nunca
 2. Confirmar a varinha: o Output mostra "Varinha de ... criada" e ela aparece na captura, parada e conjurando.
 3. Para cada habilidade: usar, capturar no golpe, 0,1 s, 0,3 s e 1 s depois. Descrever o que está fraco, ajustar e capturar de novo.
 4. Ordem: malhas dos chefes e varinha, andar/correr/esquivar, Bola de Fogo, Muro, Nuvem de Tempestade, e só então as outras.
+
+## Primeira vez neste projeto
+
+`bash ferramentas/instalar.sh` baixa rojo, luau e luau-lsp para `ferramentas/bin`. No Windows, usar o Git Bash. O caminho de Linux foi testado; o de Windows ainda não.
+
+Depois de qualquer mudança no código: `bash ferramentas/testar.sh` (tipos, compilação e regras). Mexeu no livro ou na tela: `python3 ferramentas/testes/livro.py` e `tela.py`, que avisam textos cortados. `tela_corpo.luau` é uma cópia de parte do `Controle.client.luau`; atualizar junto.
+
+No fim, montar o jogo com `ferramentas/bin/rojo build default.project.json -o Hazama.rbxlx`.
+
+Documento do jogo: editar `docs/gerador/content.js` e gerar com `cd docs/gerador && npm install && node build.js`. Mudou o jogo, mudou o documento e o `docs/Hazama Prompts Visuais.md`.
+
+## Como trabalhar com o Vitor
+
+- Responder em português, direto e crítico. Contrariar quando for o caso e dizer quando não tiver certeza.
+- Ele dita por voz: nomes podem chegar trocados. Entender pelo contexto.
+- Não mudar o que ele já deixou claro, nem sugerir trocar.
+- Manter documento e prompts sempre atualizados. Fazer prompt visual de cada chefe, bicho e habilidade nova, e mostrar imagem ou vídeo do resultado.
+- Commits só no nome dele, sem coautoria.
+- Não copiar personagens nem produtos conhecidos: o desenho é original, mesmo quando ele manda uma referência.
+- Nunca dizer que algo funciona no Studio sem ter visto no Studio.
+
+## Decisões fechadas
+
+- Roblox, terceira pessoa, só magia, com varinha. Público, começando pelos amigos. São 11 magias; Estelar, Tempo e Sombra são raras. Moeda: Lume.
+- Kit de 4 normais e 1 suprema, montado livremente. Teclas 1 a 5. Explicação só ao passar o mouse.
+- Vida e mana no canto superior direito. Habilidades sem som e sem imagem.
+- Fogo (9): Bola de Fogo, Rugido do Leão, Redemoinhos, Correntes Ardentes, Muro de Chamas, Asas de Brasa, Escudo da Fênix, Encarnação das Chamas (normal, aumenta o dano) e Sol Caído (suprema, o boneco puxa o sol sem correntes).
+- Trovão (7): Lanças Elétricas, Raio em Cadeia, Fio Condutor, Inversão de Polaridade, Sobrecarga, Orbes Elétricas e Nuvem de Tempestade (suprema, escurece a tela).
+- Ele gostou do desenho do leão do Rugido: não trocar.
+- Koda, Kira e Iron são os cachorros dele. Iron com os dentes de baixo para fora. Kira: loba branca peluda, cabeça baixa, olhos em fenda, marcas ciano, contas, nove caudas e a coleira.
+- Varinha: caveira no punho, cabo de vértebras, madeira preta torcida.
+
+## Situação em 31/12/2026
+
+Pronto no código e visto só no simulador, ainda sem confirmação no Studio: malhas 3D dos quatro chefes, varinha nova, andar, correr e esquivas, efeitos novos de Fogo e Trovão, tela e livro novos.
+
+Próximos passos, nesta ordem:
+1. Confirmar no Studio que as malhas, a varinha e o movimento aparecem. O Output deve mostrar "Malhas 3D de ... prontas" e "Movimento próprio ligado". A cor por vértice das malhas é o ponto com mais dúvida.
+2. Ajustar o visual das habilidades com o que ele vir em jogo.
+3. Modelar em 3D os chefes que faltam: Iwane, Minazoko, Hatagami, Kagetomo, Hoshin, Kurazane e a manifestação de Shinden.
+4. Salvar o kit entre partidas.
+5. Medir o desempenho no celular. Kira tem cerca de 83 mil triângulos e Tenryū, 68 mil.
+
+Proposta feita e ainda sem resposta dele: uma segunda suprema para Fogo e para Trovão.

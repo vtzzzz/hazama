@@ -1,4 +1,5 @@
 """Texturas dos efeitos: formas brancas em fundo transparente; o jogo dá a cor."""
+import tempfile;TMP=tempfile.gettempdir()
 import numpy as np, math
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
@@ -89,7 +90,7 @@ z=np.asarray(im.resize((512,512),Image.LANCZOS))/255.;gravar('hz_racha',np.clip(
 # prova: folha de contato
 import glob;fs=sorted(glob.glob(OUT+'hz_*.png'));o=Image.new('RGB',(4*330,3*330),(26,28,40))
 for i,f in enumerate(fs): a=Image.open(f).resize((320,320),Image.LANCZOS);o.paste(a,(5+330*(i%4),5+330*(i//4)),a)
-o.save('/tmp/tex.png');print(fs)
+o.save(TMP+'/tex.png');print(fs)
 # fita: fibras de fogo que correm no comprimento; bordas macias. Emenda em cima e embaixo.
 yy=(y+1)/2;fib=np.zeros_like(x)
 for k,(c,p) in enumerate(((3,.5),(7,.3),(13,.2))):

@@ -1,11 +1,12 @@
 """Roda os efeitos de verdade (src/client) num Roblox de mentira e desenha quadros.
 Uso: python3 simular.py saida.png Nome [Nome...]   (nomes em cenas.py)"""
+import tempfile;TMP=tempfile.gettempdir()
 import subprocess,sys,os,json,math,re,numpy as np
 from numba import njit
 from PIL import Image,ImageDraw
 from scipy.ndimage import gaussian_filter
 AQ=os.path.dirname(os.path.abspath(__file__));RZ=os.path.join(AQ,'..','..');S=lambda p:open(os.path.join(RZ,'src',p),encoding='utf-8').read().replace('--!strict','').replace('export type','type')
-LU='/home/claude/tools/luau';NT=['hz_chama','hz_fumaca','hz_estouro','hz_anel','hz_brilho','hz_flare','hz_risco','hz_faisca','hz_meia','hz_raio','hz_circulo','hz_racha','liso']+[f[:-4] for f in sorted(os.listdir(RZ+'/texturas')) if f.endswith('.png')]
+LU=os.path.join(RZ,'ferramentas','bin','luau');NT=['hz_chama','hz_fumaca','hz_estouro','hz_anel','hz_brilho','hz_flare','hz_risco','hz_faisca','hz_meia','hz_raio','hz_circulo','hz_racha','liso']+[f[:-4] for f in sorted(os.listdir(RZ+'/texturas')) if f.endswith('.png')]
 NT=list(dict.fromkeys(NT));TX=np.zeros((len(NT),512,512,2),np.float32);FOLHA={'hz_chama','hz_fumaca','hz_estouro','hz_raio'}
 for i,n in enumerate(NT):
     f=f'{RZ}/texturas/{n}.png'
@@ -155,7 +156,7 @@ def rodar(corpo,tempos,modelos=('Leao',)):
     if 'Varinha' in modelos: modelos.remove('Varinha')
     for m in modelos: ms+=f'do local d={lit(json.load(open(f"{RZ}/src/mundo/{m}.model.json")))} montar("{m}",d,Mods) end\n'
     src=open(AQ+'/motor.luau',encoding='utf-8').read()+f'MOD["Config"]=function() {S("shared/Config.luau")}\nend\nMOD["TextosDoLivro"]=function() local script={{Parent=Hz}} {S("shared/TextosDoLivro.luau")}\nend\n'+mods+malhas_falsas(ve)+PALCO+ms+'for _,n in {'+','.join(f'"{v}"' for v in ve)+'} do require(Cli:FindFirstChild("Malhas")).preparar(n) end\n'+'local E=require(Cli:FindFirstChild("Efeitos")) for _,n in {"EfeitosFogo","EfeitosTrovao","EfeitosRaio","EfeitosEletricos","EfeitosChefes","EfeitosTenryu"} do if MOD[n] then require(Cli:FindFirstChild(n)) end end\nlocal C=require(Hz:FindFirstChild("Config")) for i=1,12 do passo(1/30) end\nlocal zero=agora\nlocal function T(n,d) E.tocar(n,d) end\n'+corpo+'\nlocal ts={'+','.join(map(str,tempos))+'}\nfor _,t in ts do while agora-zero<t-1e-4 do passo(1/60) end foto() end\nMOSTRA(table.concat(saida,"\\n"))\n'
-    src='local MOSTRA=print\n'+src;open(f'/tmp/sim_{os.getpid()}.luau','w',encoding='utf-8').write(src);o=subprocess.run([LU,f'/tmp/sim_{os.getpid()}.luau'],capture_output=True,text=True)
+    src='local MOSTRA=print\n'+src;open(TMP+f'/sim_{os.getpid()}.luau','w',encoding='utf-8').write(src);o=subprocess.run([LU,TMP+f'/sim_{os.getpid()}.luau'],capture_output=True,text=True)
     if o.returncode or not o.stdout.strip():
         e=(o.stdout[-1500:]+o.stderr[-1500:]);raise RuntimeError(e)
     fs=[];a=[]

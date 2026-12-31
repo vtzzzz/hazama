@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "scripts": { "gerar": "node build.js" },
+  "dependencies": { "docx": "^9.0.0" }
+}

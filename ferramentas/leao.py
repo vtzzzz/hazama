@@ -1,4 +1,5 @@
 """Leão da Fornalha: só a cabeça, de carvão rachado com fogo por dentro. Frente = -Z, origem no meio do crânio."""
+import tempfile;TMP=tempfile.gettempdir()
 from detalhe import *
 import detalhe as D
 CAR=(46,34,36);CAR2=(74,50,46);BR=(255,108,34);AM=(255,190,78);CL=(255,238,190);VE=(206,40,24)
@@ -39,5 +40,5 @@ if __name__=="__main__":
     for p in v:
         if p.g=="Mandibula": p.pos=R@(p.pos-o)+o;p.rot=R@p.rot
         p.pos=p.pos+[0,8,0]
-    M.render(v,(-9,10,-19),(0,8,-1),W=800,H=700,fov=48,arq="/tmp/l1.png");M.render(v,(0,8,-22),(0,8,0),W=800,H=700,fov=46,arq="/tmp/l2.png")
-    a=Image.new("RGB",(1600,700));a.paste(Image.open("/tmp/l1.png"),(0,0));a.paste(Image.open("/tmp/l2.png"),(800,0));a.save("/tmp/leao.png")
+    M.render(v,(-9,10,-19),(0,8,-1),W=800,H=700,fov=48,arq=TMP+"/l1.png");M.render(v,(0,8,-22),(0,8,0),W=800,H=700,fov=46,arq=TMP+"/l2.png")
+    a=Image.new("RGB",(1600,700));a.paste(Image.open(TMP+"/l1.png"),(0,0));a.paste(Image.open(TMP+"/l2.png"),(800,0));a.save(TMP+"/leao.png")
