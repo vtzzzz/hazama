@@ -9,14 +9,12 @@ local Lugares = require(ReplicatedStorage.Hazama.Lugares)
 local Remotes = ReplicatedStorage.Remotes
 local Terreno = workspace.Terrain
 
-type Dados = { centro: Vector3, agua: number?, linhas: { string } }
+type Dados = { centro: Vector3, lado: number, agua: number?, linhas: { string } }
 
 local M = Enum.Material
 -- Mesma ordem de MATS em ferramentas/regioes/base.py.
 local MATERIAIS: { Enum.Material } = { M.Grass, M.LeafyGrass, M.Rock, M.Slate, M.Basalt, M.Sand, M.Snow, M.Ground, M.Mud, M.Limestone, M.Glacier, M.CrackedLava, M.Cobblestone, M.Sandstone, M.Pavement, M.Glacier }
 local PEDRA = { [M.Grass] = M.Ground, [M.LeafyGrass] = M.Ground, [M.Snow] = M.Rock, [M.Pavement] = M.Rock, [M.Cobblestone] = M.Rock }
-local LADO = 113
-local MEIO = (LADO - 1) * 2
 local FATIA = 16
 
 local valor: { [any]: number } = {}
@@ -37,6 +35,8 @@ end
 
 -- "juntar" é para ilhas que encostam no quadrado de outra: o que já existe ali fica.
 local function erguer(d: Dados, juntar: boolean)
+	local LADO = d.lado
+	local MEIO = (LADO - 1) * 2
 	for z0 = 1, LADO, FATIA do
 		local z1 = math.min(LADO, z0 + FATIA - 1)
 		local topo: { { number } }, base: { { number } }, qual: { { Enum.Material } } = {}, {}, {}

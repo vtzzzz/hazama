@@ -74,15 +74,26 @@ Com o servidor MCP do Roblox Studio ligado, confira cada mudança no jogo, nunca
 
 Tudo num lugar só. As seis regiões ficam em volta do Santuário da Origem (a arena de Tenryū); as arenas de Koda, Kira e Iron são ilhas ao lado de Aokiri. Essa disposição foi proposta do Claude, a história não define distância nem direção.
 
-- `ferramentas/regioes/lugares.py`: o desenho de cada lugar, conforme a história. `base.py`: terreno, casas, árvores e o visualizador. Cada região tem cerca de 448 studs de lado.
-- `cd ferramentas/regioes && python3 mundo.py` gera tudo: `src/mundo/regioes` (peças), `src/terreno` (chão em letras), `src/shared/Lugares.luau` (centros, chegadas, pontos do mapa) e `src/shared/MapaDoMundo.luau` (o desenho do mapa). Posição e giro de cada região estão em `ONDE`. Nada disso se edita à mão: quem ajustar algo no Studio passa a mudança para o `lugares.py`.
+- `ferramentas/regioes/lugares.py`: o desenho de cada lugar, conforme a história. `base.py`: terreno, casas, árvores e o visualizador. É só o coração, com 448 studs.
+- `ferramentas/regioes/ermos.py`: o que fica em volta do coração até completar cerca de 900 studs: relevo, estrada em anel, as três áreas de caça (`CACAS`), as madeiras raras e a mata. Usar as peças leves dele (`arv`, `pinho`, `seca`), não as do `base.py`.
+- `cd ferramentas/regioes && python3 mundo.py` gera tudo: `src/mundo/regioes` (peças), `src/terreno` (chão em letras), `src/shared/Lugares.luau` (centros, chegadas, pontos do mapa, caças e madeiras) e `src/shared/MapaDoMundo` (o desenho do mapa). Posição e giro de cada região estão em `ONDE`. Nada disso se edita à mão: quem ajustar algo no Studio passa a mudança para o `lugares.py` ou o `ermos.py`. Texto grande sai em pedaços de até 150 mil letras (`p1`, `p2`...), porque o Studio não lida bem com script acima de 200 mil.
 - `ferramentas/mover.py`: põe as arenas no lugar delas no mundo; o `arenas.py` já chama. Mudou uma arena de lugar: mudar `LUGAR` nele, `ONDE` no `mundo.py` e `centro` no Config. O piso das arenas precisa ficar na altura 0,2.
 - `src/server/Mundo.server.luau`: ergue o terreno com `WriteVoxels`, leva pelo mapa (RemoteEvent `Viajar`, recusado em combate) e devolve quem cai.
 - `src/client/Clima.client.luau`: luz, névoa, partículas e raios de cada lugar, cores em `src/shared/Regioes.luau`. Também esconde a pasta `Detalhe` de região distante, só naquele cliente.
 - `src/client/Mapa.luau`: mapa pequeno no canto superior esquerdo e grande na tecla M. Usa EditableImage, com a mesma permissão das malhas; sem ela, desenha círculos.
 - `src/shared/Chao.luau`: acha o chão embaixo de um ponto. Usar sempre este, porque o mundo não é mais plano.
 - `python3 previas.py` refaz `Regioes previa.jpg` e `previas-regioes/`. `python3 ferramentas/testes/mapa.py [x z]` desenha a tela do mapa. São do visualizador, não do Studio.
-- As regiões ainda não têm bicho, missão nem os outros chefes.
+- Faltam as missões, os outros chefes e 30 dos 48 bichos.
+
+## Bichos, itens e mochila
+
+- `src/shared/Bestiario.luau`: todos os números de bichos e itens. Balancear só aqui.
+- `src/server/Bichos.luau`: o servidor move uma caixa invisível por bicho, 20 vezes por segundo, só nas áreas com jogador por perto. Tipos de golpe: salto, onda, jato, leque, linha, investida, bote, tiro, nuvem e raio. Todo golpe tem aviso; no máximo dois por alvo, com folga entre eles.
+- `src/client/AnimarBichos.luau`: monta e anima o corpo pelo nome do grupo (Perna, Braco, Asa, Cauda, Cabeca, Tampa, Giro). `EfeitosBichos.luau`: os golpes.
+- `ferramentas/bichos.py`: os modelos. `cd ferramentas && python3 bichos.py` gera `src/malhas/Bichos*.luau` e `src/shared/MoldesDosBichos.luau` (juntas e a versão de peças). `python3 ver_bichos.py` desenha todos.
+- `cd ferramentas/simular && python3 cacada.py saida.png [Bicho]`: luta de um bicho, com servidor e cliente de verdade.
+- Bicho novo: função em `bichos.py` e `REG`, entrada no `Bestiario`, área em `CACAS`, e rodar `bichos.py` e `mundo.py`.
+- `src/server/Mochila.luau`: itens por jogador, no DataStore "Mochila". Grava só o que foi ganho, somando ao que já está guardado. Quando houver gasto de item, essa conta precisa aceitar número negativo. `src/client/Mochila.luau`: a tela, tecla I.
 
 ## Trabalho em dupla
 
@@ -119,6 +130,7 @@ Documento do jogo: editar `docs/gerador/content.js` e gerar com `cd docs/gerador
 - Roblox, terceira pessoa, só magia, com varinha. Público, começando pelos amigos. São 11 magias; Estelar, Tempo e Sombra são raras. Moeda: Lume.
 - Kit de 4 normais e 1 suprema, montado livremente. Teclas 1 a 5. Explicação só ao passar o mouse.
 - Tudo num arquivo só, com as regiões no mesmo mundo. Mapa no canto superior esquerdo.
+- Mundo grande, com áreas para caçar e juntar itens, e bichos que combinam com cada região.
 - Vida e mana no canto superior direito. Habilidades sem som e sem imagem.
 - Fogo (9): Bola de Fogo, Rugido do Leão, Redemoinhos, Correntes Ardentes, Muro de Chamas, Asas de Brasa, Escudo da Fênix, Encarnação das Chamas (normal, aumenta o dano) e Sol Caído (suprema, o boneco puxa o sol sem correntes).
 - Trovão (7): Lanças Elétricas, Raio em Cadeia, Fio Condutor, Inversão de Polaridade, Sobrecarga, Orbes Elétricas e Nuvem de Tempestade (suprema, escurece a tela).
@@ -139,6 +151,6 @@ Próximos passos, nesta ordem:
 
 Magia de Gelo, primeira versão, feita em 31/12 a pedido do Caio: também sem confirmação no Studio. Faltam Lâmina Fria, Silêncio Branco, Casulo e Fortaleza de Gelo, que são de apoio ao grupo.
 
-As seis regiões foram refeitas conforme a história e juntadas ao combate, com mapa. Vistas só no visualizador. Falta ele ver no Studio, aprovar a disposição do mundo e decidir o tamanho final.
+As seis regiões foram refeitas conforme a história e juntadas ao combate, com mapa. Ele escolheu o dobro do tamanho e começar com três bichos por região. Tudo visto só no visualizador. Falta ele ver no Studio e aprovar a disposição do mundo.
 
 Proposta feita e ainda sem resposta dele: uma segunda suprema para Fogo e para Trovão.

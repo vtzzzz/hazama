@@ -12,6 +12,9 @@ local Combate = {}
 
 -- Pasta das Muralhas Glaciais, criada pelo módulo de Gelo.
 Combate.muralhas = nil :: Folder?
+-- Ligados pelo módulo de Bichos.
+Combate.aoFerirBicho = nil :: ((autor: Player, alvo: Model) -> ())?
+Combate.aoEmpurrarBicho = nil :: ((alvo: Model, ate: Vector3, tempo: number) -> boolean)?
 
 type EstadoDoCombo = { ultimaHabilidade: string, expiraEm: number }
 local combos: { [Player]: EstadoDoCombo } = {}
@@ -161,6 +164,10 @@ end
 local voltando: { [Model]: number } = {}
 function Combate.deslocar(alvo: Model, ate: Vector3, tempo: number, atordoa: number)
 	Combate.paralisar(alvo, atordoa)
+	if alvo:GetAttribute("Bicho") and Combate.aoEmpurrarBicho then
+		Combate.aoEmpurrarBicho(alvo, ate, tempo)
+		return
+	end
 	if alvo:GetAttribute("Chefe") or alvo:GetAttribute("Caido") or not alvo:GetAttribute("Boneco") then
 		return
 	end
@@ -234,6 +241,8 @@ local function aplicar(alvo: Model, humanoide: Humanoid, dano: number, cor: Colo
 			alvo:SetAttribute("Vulneravel", false)
 			alvo:SetAttribute("Vencido", true)
 		end
+	elseif alvo:GetAttribute("Bicho") then
+		humanoide.Health = math.max(0, humanoide.Health - dano)
 	else
 		humanoide:TakeDamage(dano)
 	end
@@ -254,6 +263,9 @@ function Combate.ferir(autor: Player, alvo: Model, danoBase: number, cor: Color3
 		dano *= if alvo:GetAttribute("Exposto") then Config.Iron.danoExposto else armadura
 	end
 	aplicar(alvo, humanoide, dano, cor, autor)
+	if alvo:GetAttribute("Bicho") and Combate.aoFerirBicho then
+		Combate.aoFerirBicho(autor, alvo)
+	end
 	return true
 end
 

@@ -1,0 +1,26 @@
+-- Gerado por ferramentas/regioes/mundo.py. Não editar à mão.
+local linhas: { string } = {}
+for _, l in require(script.p1) do
+	table.insert(linhas, l)
+end
+for _, l in require(script.p2) do
+	table.insert(linhas, l)
+end
+for _, l in require(script.p3) do
+	table.insert(linhas, l)
+end
+for _, l in require(script.p4) do
+	table.insert(linhas, l)
+end
+for _, l in require(script.p5) do
+	table.insert(linhas, l)
+end
+return {
+	-- O mundo visto de cima: cada letra é um ponto, e "(" é vazio.
+	largura = 757,
+	altura = 889,
+	escala = 0.3, -- pontos por stud
+	canto = Vector2.new(-1260, -1386),
+	cores = { 16777186, 16777153, 16773309, 15327931, 12180358, 14863533, 13748130, 11586672, 11324008, 11060843, 10929255, 10798179, 13678233, 12758934, 11124335, 11905675, 10665829, 10534499, 10468707, 10467431, 10468192, 6999491, 6144945, 5030850, 5030849, 5096127, 4833985, 10271584, 6667929, 10072176, 10270560, 10073439, 9810269, 9679960, 9481304, 9153370, 9153364, 9021779, 8824659, 7580527, 12621681, 12159072, 10919314, 11049601, 11109730, 10196107, 9998473, 9867902, 9669505, 9797481, 8691541, 8429133, 8621413, 8616816, 7705424, 6786644, 7044682, 5667659, 9464916, 7629923, 9783880, 6514255, 6376773, 5597755, 5398073, 5655629, 5459011, 5391945, 5260613, 5259328, 4547132, 4478254, 4997956, 4015922, 4537662, 4142390, 3224364, 2762278, 6037801, 2761005, 2760738, 2826267, 2367778, 3086625 },
+	linhas = linhas,
+}

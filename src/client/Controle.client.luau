@@ -16,6 +16,8 @@ local Varinha = require(script.Parent:WaitForChild("Varinha"))
 local Movimento = require(script.Parent:WaitForChild("Movimento"))
 local Livro = require(script.Parent:WaitForChild("Livro"))
 local Mapa = require(script.Parent:WaitForChild("Mapa"))
+local Mochila = require(script.Parent:WaitForChild("Mochila"))
+local AnimarBichos = require(script.Parent:WaitForChild("AnimarBichos"))
 local Textos = require(ReplicatedStorage:WaitForChild("Hazama"):WaitForChild("TextosDoLivro"))
 local EfeitosFogo = require(script.Parent:WaitForChild("EfeitosFogo"))
 local Poses = require(script.Parent:WaitForChild("Poses"))
@@ -25,6 +27,7 @@ require(script.Parent:WaitForChild("EfeitosEletricos"))
 require(script.Parent:WaitForChild("EfeitosGelo"))
 require(script.Parent:WaitForChild("EfeitosChefes"))
 require(script.Parent:WaitForChild("EfeitosTenryu"))
+require(script.Parent:WaitForChild("EfeitosBichos"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local function remoto(nome: string): RemoteEvent
@@ -100,13 +103,13 @@ local function inimigos(): { Model }
 			table.insert(lista, chefe)
 		end
 	end
-	for _, nome in { "CampoDeTreino", "Reflexos" } do
+	for _, nome in { "CampoDeTreino", "Reflexos", "Bichos" } do
 		local campo = workspace:FindFirstChild(nome)
 		if not campo then
 			continue
 		end
 		for _, filho in campo:GetChildren() do
-			if filho:IsA("Model") then
+			if filho:IsA("Model") and (nome ~= "Bichos" or filho:GetAttribute("Vulneravel")) then
 				table.insert(lista, filho)
 			end
 		end
@@ -121,7 +124,7 @@ local function acharAlvo(alcance: number): Model?
 		local caminho = modelo:GetPivot().Position - origem
 		local distancia = caminho.Magnitude
 		if distancia > 1 and distancia < alcance then
-			local tamanho = if modelo:GetAttribute("Chefe") then 4.5 * ((modelo:GetAttribute("Escala") :: number?) or 1) else 1.6
+			local tamanho = if modelo:GetAttribute("Chefe") then 4.5 * ((modelo:GetAttribute("Escala") :: number?) or 1) elseif modelo:GetAttribute("Bicho") then 2.6 else 1.6
 			local angulo = math.deg(caminho.Unit:Angle(direcao)) - math.deg(math.atan(tamanho / distancia))
 			if angulo < GRUDE and angulo < menor then
 				local parede = workspace:Raycast(origem, caminho, filtroDaMira())
@@ -262,7 +265,7 @@ end
 
 local function apertar(i: number)
 	local id = kit()[i]
-	if Livro.aberto() or Mapa.aberto() or not id or not vivo() or puxandoSol() then
+	if Livro.aberto() or Mapa.aberto() or Mochila.aberto() or not id or not vivo() or puxandoSol() then
 		return
 	end
 	if not pronta(id) then
@@ -622,6 +625,8 @@ Livro.iniciar(tela, function(mensagem, tempo)
 	avisar(mensagem, tempo)
 end)
 Mapa.iniciar(tela)
+Mochila.iniciar(tela)
+AnimarBichos.iniciar()
 
 -- Mira: um ponto e quatro traços que abrem ao atirar.
 local mira = Instance.new("Frame")
@@ -732,11 +737,18 @@ UserInputService.InputBegan:Connect(function(entrada, jaUsada)
 		cancelar()
 		atirando = false
 		Mapa.fechar()
+		Mochila.fechar()
 		Livro.alternar()
 	elseif entrada.KeyCode == Config.TeclaDoMapa and not Livro.aberto() then
 		cancelar()
 		atirando = false
+		Mochila.fechar()
 		Mapa.alternar()
+	elseif entrada.KeyCode == Config.TeclaDaMochila and not Livro.aberto() then
+		cancelar()
+		atirando = false
+		Mapa.fechar()
+		Mochila.alternar()
 	else
 		local i = table.find(Config.Teclas, entrada.KeyCode)
 		if i then
@@ -770,13 +782,14 @@ end)
 
 -- Câmera por cima do ombro e corpo virado para a mira.
 RunService:BindToRenderStep("MiraHazama", Enum.RenderPriority.Camera.Value - 1, function()
-	local travar = noPC() and vivo() and not cursorSolto and not Livro.aberto() and not Mapa.aberto() and not GuiService.MenuIsOpen
+	local travar = noPC() and vivo() and not cursorSolto and not Livro.aberto() and not Mapa.aberto() and not Mochila.aberto() and not GuiService.MenuIsOpen
 	UserInputService.MouseBehavior = if travar then Enum.MouseBehavior.LockCenter else Enum.MouseBehavior.Default
 	UserInputService.MouseIconEnabled = not travar
-	mira.Visible = vivo() and not Livro.aberto() and not Mapa.aberto()
-	painel.Visible = not Livro.aberto() and not Mapa.aberto()
+	mira.Visible = vivo() and not Livro.aberto() and not Mapa.aberto() and not Mochila.aberto()
+	painel.Visible = not Livro.aberto() and not Mapa.aberto() and not Mochila.aberto()
 	estado.Visible = not Livro.aberto()
 	Mapa.mostrar(not Livro.aberto())
+	Mochila.mostrar(not Livro.aberto() and not Mapa.aberto())
 	local personagem = jogador.Character
 	local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
 	local raiz = minhaRaiz()
@@ -819,7 +832,7 @@ RunService.RenderStepped:Connect(function(dt)
 	alvoNaMira = acharAlvo(Config.Habilidades.BolaDeFogo.alcance)
 	-- Nos chefes, enormes, o contorno atrapalharia; basta a mira mudar de cor.
 	destaque.Enabled = alvoNaMira ~= nil and not alvoNaMira:GetAttribute("Chefe")
-	destaque.Adornee = alvoNaMira
+	destaque.Adornee = if alvoNaMira then AnimarBichos.corpo(alvoNaMira) or alvoNaMira else nil
 	local corDaMira = if alvoNaMira then Color3.fromRGB(255, 95, 70) else Color3.new(1, 1, 1)
 	mira.BackgroundColor3 = corDaMira
 	local falta = Movimento.recargaDaEsquiva()
@@ -922,7 +935,7 @@ end
 task.spawn(function()
 	while true do
 		local id = basico()
-		if id and atirando and not Livro.aberto() and not Mapa.aberto() and not segurando and vivo() and not puxandoSol() then
+		if id and atirando and not Livro.aberto() and not Mapa.aberto() and not Mochila.aberto() and not segurando and vivo() and not puxandoSol() then
 			pedir(id)
 			abertura = math.min(12, abertura + 5)
 			task.wait(Config.Habilidades[id].recarga)
