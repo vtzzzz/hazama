@@ -6,4 +6,7 @@ Hazama codigo-fonte.zip
 sourcemap.json
 .DS_Store
 ferramentas/bin/
+Hazama.rbxlx
+*.mp4
+*.zip
 node_modules/
